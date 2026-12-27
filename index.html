@@ -157,6 +157,12 @@
   .gate-card { width:100%; max-width:360px; text-align:center; }
   .gate-title { font-size:30px; font-weight:600; letter-spacing:-.5px; margin-bottom:6px; }
   .gate-sub { color:var(--sub); font-size:14px; margin-bottom:26px; line-height:1.6; }
+  .quiz-q { font-size:26px; font-weight:500; margin-bottom:22px; letter-spacing:1px; }
+  .quiz-opts { display:flex; justify-content:center; gap:12px; }
+  .quiz-opt { font:inherit; font-size:24px; width:78px; height:78px; border:none; border-radius:999px; background:var(--soft); cursor:pointer; box-shadow:var(--sh); transition:.15s; }
+  .quiz-opt:hover { background:#e6e6eb; } .quiz-opt:active { transform:scale(.95); }
+  .quiz-opt.bad { background:#fde8e8; box-shadow:0 0 0 2px #b42318; }
+  #gate.shake .quiz-opts { animation:shake .35s; }
   #pw { width:100%; text-align:center; font-size:18px; letter-spacing:6px; padding:14px 18px; margin-bottom:14px; background:#e9e9ee; border:none; border-radius:999px; outline:none; box-shadow:inset 0 2px 6px rgba(0,0,0,.04); }
   #pw:focus { box-shadow:0 0 0 3px rgba(0,113,227,.25); }
   #pw-msg { color:#b42318; font-size:13px; min-height:20px; margin-top:10px; }
@@ -197,7 +203,7 @@
 </style>
 </head>
 <body class="locked">
-<div id="gate"><div class="gate-card"><div class="gate-title">三命法排盘</div><div class="gate-sub">此页面为私密访问，请输入密码</div><input id="pw" type="password" placeholder="访问密码" autocomplete="off"><button id="pw-go" class="btn">进入</button><div id="pw-msg"></div></div></div>
+<div id="gate"><div class="gate-card"><div class="gate-title">三命法排盘</div><div class="gate-sub">入门问答 · 答对即可使用</div><div id="quiz-q" class="quiz-q"></div><div id="quiz-opts" class="quiz-opts"></div><div id="pw-msg"></div></div></div>
 <header><div class="nav">
   <div class="brand">三命法排盘</div><span class="mini-btn lock-btn" onclick="lockGate()" title="锁定页面">锁定</span>
   <div class="tabs">
@@ -9163,6 +9169,7 @@ const S = { chart: null, dy: 0, liu: 0, showMo: false, showRi: false, mo: 0, ri:
 
 // 更新日志：每次发布在此追加一条（新增 / 修改 / 删除）
 const CHANGELOG = [
+  { v: 'v0.15', d: '2026-12-27', items: [['chg', '去掉密码门，改为入门问答：每次打开随机问「某干之禄在哪」，三选一，答对才能使用；答错会提示并允许重选。']] },
   { v: 'v0.14', d: '2026-12-27', items: [['add', '页面增加访问密码门：首次打开需输入密码，本次会话内免输；右上角新增「锁定」按钮可立即重新上锁。']] },
   { v: 'v0.13', d: '2026-12-27', items: [['add', '命盘页右上角新增「导出文档」：把盘面直接显示的命盘表、岁运关系、原局关系、大运流年导出为 Word 文档（.doc）下载，便于保存与转发查阅。']] },
   { v: 'v0.12', d: '2026-12-27', items: [['add', '命盘右上角新增「月运 / 日运」开关：开启月运后在流年左侧增加流月列（按节气分月、五虎遁起月干），点击其干支可选月份；开启日运后在流月左侧再增流日列，点击可选该月内任一日。'], ['chg', '修正节气时刻换算依赖浏览器时区的问题（原在国内时区设备上会偏早 8 小时，可能影响节气交界前后的月柱与起运）。']] },
@@ -9181,17 +9188,19 @@ const CHANGELOG = [
 const LOG_K = { add: '新增', chg: '修改', del: '删除' };
 function renderLog() { document.getElementById('changelog').innerHTML = `<div class="lt">更新日志</div>` + CHANGELOG.map(c => `<div class="ver-row"><div class="vh">${c.v}<span>${c.d}</span></div>${c.items.map(([k, s]) => `<div class="li ${k}"><b>${LOG_K[k]}</b>${s}</div>`).join('')}</div>`).join(''); document.getElementById('ver').textContent = CHANGELOG[0].v; }
 
-// ---- 访问密码门（静态页只能做前端校验：源码中不存明文，只存校验值） ----
-const PW_HASH = [1010659970835408, 6740303206734696];
-const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
+// ---- 入门问答：每次打开随机问一干之禄所在，三选一，答对才能使用 ----
 function gateInit() {
-  const g = document.getElementById('gate');
+  const g = document.getElementById('gate'), msg = document.getElementById('pw-msg'), box = document.getElementById('quiz-opts');
   if (sessionStorage.getItem('smfp_ok') === '1') { g.classList.add('hidden'); document.body.classList.remove('locked'); return; }
-  const inp = document.getElementById('pw'), msg = document.getElementById('pw-msg');
-  const tryOpen = () => { const v = inp.value; if (PW_HASH.includes(cyrb53(v)) || PW_HASH.includes(cyrb53(v.replace(/!$/, '！')))) { sessionStorage.setItem('smfp_ok', '1'); g.classList.add('hidden'); document.body.classList.remove('locked'); msg.textContent = ''; } else { msg.textContent = '密码不正确'; g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); inp.select(); } };
-  document.getElementById('pw-go').onclick = tryOpen;
-  inp.onkeydown = e => { if (e.key === 'Enter') tryOpen(); };
-  setTimeout(() => inp.focus(), 50);
+  const gan = LM.GAN[Math.floor(Math.random() * 10)], ans = LM.lu(gan);
+  const wrong = [...LM.ZHI].filter(z => z !== ans).sort(() => Math.random() - .5).slice(0, 2);
+  const opts = [ans, ...wrong].sort(() => Math.random() - .5);
+  document.getElementById('quiz-q').innerHTML = `${paint(gan, true)}干之禄在？`;
+  box.innerHTML = opts.map(z => `<button class="quiz-opt" data-z="${z}">${paint(z, true)}</button>`).join('');
+  msg.textContent = '';
+  box.onclick = e => { const b = e.target.closest('.quiz-opt'); if (!b) return;
+    if (b.dataset.z === ans) { sessionStorage.setItem('smfp_ok', '1'); g.classList.add('hidden'); document.body.classList.remove('locked'); }
+    else { b.classList.add('bad'); msg.innerHTML = `不对，${paint(gan)}干之禄不在${paint(b.dataset.z)}，再选一次`; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); } };
 }
 function lockGate() { sessionStorage.removeItem('smfp_ok'); location.reload(); }
 
