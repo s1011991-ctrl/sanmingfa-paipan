@@ -1,17 +1,14 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
-<title>三命法排盘</title>
 <style>
-  :root { --bg:#ffffff; --fg:#111111; --sub:#6e6e73; --line:#ececf0; --soft:#f5f5f7; --accent:#0071e3; --r:30px; --sh:0 12px 30px rgba(0,0,0,.08); }
+  :root { --hot:#ff9f43; --on-hot:#3b2200; --bg:#ffffff; --fg:#111111; --sub:#6e6e73; --line:#ececf0; --soft:#f5f5f7; --accent:#0071e3; --r:30px; --sh:0 12px 30px rgba(0,0,0,.08);
+    --card:#ffffff; --field:#e9e9ee; --hover:#e6e6eb; --hdr:rgba(255,255,255,.85); --on-fg:#ffffff; --q:#444; --dim:#c0c0c4;
+    --yun:#f7f9ff; --yun-dy:#fff8f2; --yun-mo:#f1faf3; --yun-ri:#faf4ff; --warn:#fde8e8; --ok:#e7f6ec; --sh2:0 4px 12px rgba(0,0,0,.04); }
+  
+html.dark { --hot:#c2610a; --on-hot:#fff4e6; --bg:#000000; --fg:#f2f2f4; --sub:#9b9ba1; --line:#2b2b30; --soft:#17171a; --accent:#5aa7ff; --sh:0 12px 30px rgba(0,0,0,.6);
+    --card:#1e1e22; --field:#2a2a2f; --hover:#36363c; --hdr:rgba(0,0,0,.8); --on-fg:#111111; --q:#c9c9ce; --dim:#5a5a60;
+    --yun:#171c26; --yun-dy:#221c16; --yun-mo:#15201a; --yun-ri:#1e1723; --warn:#4a1f1f; --ok:#1c3a24; --sh2:0 4px 12px rgba(0,0,0,.4); }
   * { box-sizing:border-box; }
   html,body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
-  header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.85); backdrop-filter:saturate(180%) blur(20px); }
+  header { position:sticky; top:0; z-index:10; background:var(--hdr); backdrop-filter:saturate(180%) blur(20px); }
   .nav { max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; gap:28px; }
   .brand { font-weight:600; font-size:17px; letter-spacing:.5px; margin-right:auto; }
   .tabs { display:flex; gap:4px; }
@@ -29,15 +26,15 @@
   .row { display:flex; flex-wrap:wrap; gap:22px 32px; align-items:flex-end; }
   .field { display:flex; flex-direction:column; gap:8px; min-width:150px; }
   .field label { font-size:12px; color:var(--sub); letter-spacing:.3px; }
-  input,select { font:inherit; font-size:16px; padding:10px 16px; border:none; border-radius:999px; background:#e9e9ee; color:var(--fg); outline:none; min-width:150px; appearance:none; -webkit-appearance:none; }
-  select { background:#e9e9ee url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%236e6e73'/></svg>") no-repeat right 14px center; padding-right:34px; }
+  input,select { font:inherit; font-size:16px; padding:10px 16px; border:none; border-radius:999px; background:var(--field); color:var(--fg); outline:none; min-width:150px; appearance:none; -webkit-appearance:none; }
+  select { background:var(--field) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%236e6e73'/></svg>") no-repeat right 14px center; padding-right:34px; }
   input:focus,select:focus { box-shadow:0 0 0 3px rgba(0,113,227,.25); }
-  .seg { display:inline-flex; background:#e9e9ee; border-radius:999px; padding:3px; }
+  .seg { display:inline-flex; background:var(--field); border-radius:999px; padding:3px; }
   .seg span { padding:7px 14px; border-radius:999px; font-size:14px; cursor:pointer; color:var(--sub); transition:.15s; white-space:nowrap; }
-  .seg span.on { background:#fff; color:var(--fg); box-shadow:0 4px 10px rgba(0,0,0,.10); font-weight:500; }
+  .seg span.on { background:var(--card); color:var(--fg); box-shadow:0 4px 10px rgba(0,0,0,.10); font-weight:500; }
   .seg span.dim { opacity:.4; pointer-events:none; }
-  .btn { font:inherit; font-size:16px; font-weight:500; padding:11px 30px; border-radius:999px; border:none; background:var(--fg); color:#fff; cursor:pointer; transition:.2s; box-shadow:var(--sh); }
-  .mini-btn { padding:6px 14px; border-radius:999px; background:var(--fg); color:#fff; font-size:12px; font-weight:500; cursor:pointer; box-shadow:var(--sh); white-space:nowrap; transition:.15s; } .mini-btn:active { transform:scale(.96); }
+  .btn { font:inherit; font-size:16px; font-weight:500; padding:11px 30px; border-radius:999px; border:none; background:var(--fg); color:var(--on-fg); cursor:pointer; transition:.2s; box-shadow:var(--sh); }
+  .mini-btn { padding:6px 14px; border-radius:999px; background:var(--fg); color:var(--on-fg); font-size:12px; font-weight:500; cursor:pointer; box-shadow:var(--sh); white-space:nowrap; transition:.15s; } .mini-btn:active { transform:scale(.96); }
   .btn:hover { opacity:.85; } .btn:active { transform:scale(.97); }
   .small { font-size:12px; color:var(--sub); }
   .hidden { display:none !important; }
@@ -54,10 +51,10 @@
   .cell .hd { text-align:center; font-size:13px; color:var(--sub); height:42px; display:flex; flex-direction:column; justify-content:center; flex:none; }
   .cell .hd b { color:var(--fg); font-weight:500; font-size:13px; }
   .cell .cap { flex:1; display:flex; flex-direction:column; justify-content:center; }
-  .cell.yun .cap { background:#f7f9ff; }
-  .cell.yun.dy .cap { background:#fff8f2; }
-  .cell.yun.mo .cap { background:#f1faf3; } .cell.yun.ri .cap { background:#faf4ff; }
-  .cap { background:#fff; border-radius:clamp(18px,2vw,30px); box-shadow:var(--sh); padding:12px clamp(4px,.6vw,10px); text-align:center; min-width:0; }
+  .cell.yun .cap { background:var(--yun); }
+  .cell.yun.dy .cap { background:var(--yun-dy); }
+  .cell.yun.mo .cap { background:var(--yun-mo); } .cell.yun.ri .cap { background:var(--yun-ri); }
+  .cap { background:var(--card); border-radius:clamp(18px,2vw,30px); box-shadow:var(--sh); padding:12px clamp(4px,.6vw,10px); text-align:center; min-width:0; }
   .cap.sub { padding:14px 10px 16px; }
   .cap.sub .k { font-size:11px; color:var(--sub); margin-bottom:6px; line-height:1.5; }
   .cap.sub .big { font-size:24px; font-weight:500; letter-spacing:2px; }
@@ -78,37 +75,37 @@
   .cap .yr { font-size:11px; color:var(--sub); margin-bottom:2px; }
   .chips { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; margin-top:6px; }
   .chip { font-size:11px; padding:3px 9px; border-radius:999px; background:var(--soft); color:var(--fg); cursor:pointer; transition:.15s; box-shadow:0 3px 8px rgba(0,0,0,.06); white-space:nowrap; }
-  .chip:hover { background:var(--fg); color:#fff; } .chip:active { transform:scale(.95); }
-  .pill { display:inline-block; font-size:13px; padding:7px 14px; border-radius:999px; background:#fff; margin:4px 6px 4px 0; line-height:1.6; box-shadow:0 4px 12px rgba(0,0,0,.06); white-space:nowrap; }
+  .chip:hover { background:var(--fg); color:var(--on-fg); } .chip:active { transform:scale(.95); }
+  .pill { display:inline-block; font-size:13px; padding:7px 14px; border-radius:999px; background:var(--card); margin:4px 6px 4px 0; line-height:1.6; box-shadow:0 4px 12px rgba(0,0,0,.06); white-space:nowrap; }
   .pill b { font-weight:600; }
   /* 关系双栏 */
   .rel-wrap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; margin-top:14px; align-items:stretch; }
   .yun-cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .rel-card { background:var(--soft); border-radius:var(--r); padding:22px 24px; box-shadow:var(--sh); min-width:0; }
-  .rel-card.yun { background:#f7f9ff; width:fit-content; max-width:640px; }
+  .rel-card.yun { background:var(--yun); width:fit-content; max-width:640px; }
   .rel-card.yuan { display:flex; flex-direction:column; } .rel-card.yuan .rel-box { flex:1; }
   .rel-card .rt { font-size:17px; font-weight:600; margin-bottom:6px; }
   .rel-card .rh { font-size:14px; font-weight:500; margin:14px 0 4px; letter-spacing:1px; }
   .rel-card .pill { white-space:nowrap; }
-  .rel-box { background:#fff; border-radius:20px; padding:12px 14px 8px; margin-top:8px; box-shadow:0 4px 12px rgba(0,0,0,.04); }
+  .rel-box { background:var(--card); border-radius:20px; padding:12px 14px 8px; margin-top:8px; box-shadow:var(--sh2); }
   .rel-box .t { font-size:12px; color:var(--sub); margin-bottom:4px; }
   /* 大运流年网格 */
   .dygrid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:8px; }
   .dygrid-wrap { overflow-x:auto; padding-bottom:8px; }
   .dygrid-wrap .dygrid { min-width:960px; }
-  .dyh { text-align:center; padding:12px 6px 10px; border-radius:var(--r); background:#fff; box-shadow:var(--sh); cursor:pointer; transition:.15s; }
+  .dyh { text-align:center; padding:12px 6px 10px; border-radius:var(--r); background:var(--card); box-shadow:var(--sh); cursor:pointer; transition:.15s; }
   .dyh:hover { transform:translateY(-2px); } .dyh:active { transform:scale(.97); }
   .dyh.on { box-shadow:0 0 0 2px var(--fg), var(--sh); }
   .dyh .g { font-size:24px; font-weight:300; letter-spacing:3px; }
   .dyh small { display:block; font-size:11px; color:var(--sub); margin-top:2px; }
   .lgcell { text-align:center; padding:8px 4px 7px; border-radius:16px; background:var(--soft); cursor:pointer; transition:.15s; margin-top:6px; }
-  .lgcell:hover { background:#e6e6eb; } .lgcell:active { transform:scale(.96); }
+  .lgcell:hover { background:var(--hover); } .lgcell:active { transform:scale(.96); }
   .lgcell.on { background:var(--fg); } .lgcell.on .yr, .lgcell.on .wx sup.yy { color:#bbb !important; } .lgcell.on .wx { filter:brightness(1.6); }
   .lgcell .yr { font-size:10px; color:var(--sub); }
   .lgcell .g { font-size:15px; font-weight:400; letter-spacing:2px; }
   /* 弹窗 */
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50; }
-  .mbox { background:#fff; border-radius:var(--r); box-shadow:0 24px 60px rgba(0,0,0,.22); max-width:520px; width:100%; max-height:80vh; overflow:auto; padding:28px 30px; }
+  .mbox { background:var(--card); border-radius:var(--r); box-shadow:0 24px 60px rgba(0,0,0,.22); max-width:520px; width:100%; max-height:80vh; overflow:auto; padding:28px 30px; }
   .mbox h4 { margin:0 0 4px; font-size:20px; font-weight:600; }
   .mbox .sub { color:var(--sub); font-size:13px; margin-bottom:14px; }
   .mbox .sec { font-size:12px; color:var(--sub); margin:14px 0 4px; letter-spacing:.3px; }
@@ -120,13 +117,13 @@
   .pk-g:first-child { margin-top:0; }
   .pk-o { display:inline-block; font-size:14px; line-height:1.5; padding:8px 14px; border-radius:999px; background:var(--soft); margin:0 6px 6px 0; cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,.05); transition:.12s; }
   .pk-o:hover { background:#e2e2e8; } .pk-o:active { transform:scale(.95); }
-  .pk-o.on { background:var(--fg); color:#fff; } .pk-o.dim { color:var(--sub); cursor:default; }
+  .pk-o.on { background:var(--fg); color:var(--on-fg); } .pk-o.dim { color:var(--sub); cursor:default; }
   #pk-q { width:100%; margin-top:4px; }
   .tag { display:inline-block; font-size:12px; padding:3px 10px; border-radius:999px; background:var(--soft); margin:0 6px 4px 0; color:var(--fg); }
-  .tag.warn { background:#fde8e8; color:#b42318; } .tag.ok { background:#e7f6ec; color:#1d7a3a; }
+  .tag.warn { background:var(--warn); color:#b42318; } .tag.ok { background:var(--ok); color:#1d7a3a; }
   .pk-sec { font-size:12px; color:var(--sub); margin:14px 0 6px; }
   .pk-item { display:inline-flex; flex-direction:column; align-items:center; padding:8px 10px; border-radius:16px; background:var(--soft); cursor:pointer; margin:0 6px 6px 0; min-width:64px; transition:.15s; box-shadow:0 3px 8px rgba(0,0,0,.05); }
-  .pk-item:hover { background:#e6e6eb; } .pk-item:active { transform:scale(.95); }
+  .pk-item:hover { background:var(--hover); } .pk-item:active { transform:scale(.95); }
   .pk-item.on { background:var(--fg); } .pk-item.on .yr, .pk-item.on .wx sup.yy { color:#bbb !important; } .pk-item.on .wx { filter:brightness(1.6); }
   .pk-item .yr { font-size:11px; color:var(--sub); }
   /* 神煞列表 / 六亲 */
@@ -134,14 +131,76 @@
   .ss-item:hover .t { color:var(--accent); }
   .ss-item .t { font-weight:600; font-size:15px; }
   .ss-item .w { font-size:14px; margin:4px 0; line-height:1.6; }
-  .kin { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
-  .kin .cap { text-align:center; padding:22px 20px; }
-  .kin .p { font-size:15px; font-weight:600; }
-  .kin .gz { margin:14px 0 8px; }
-  .kin .k { font-size:12px; color:var(--sub); margin-top:12px; }
-  .kin .v { font-size:15px; line-height:1.55; }
-  .kin .top { display:flex; align-items:center; justify-content:space-between; }
-  .kin .top .p { font-size:15px; font-weight:600; }
+  /* 宫位和六亲：四列永远并排；按行排放，同一项目在四柱中同行等高；每格是框架内的小胶囊 */
+  .kin { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px clamp(6px,1vw,12px); background:var(--soft); border-radius:var(--r); padding:clamp(8px,1.2vw,16px); box-shadow:var(--sh); }
+  .kin .cell { background:var(--card); border-radius:14px; padding:clamp(6px,.8vw,10px) clamp(6px,.8vw,10px); min-width:0; box-shadow:var(--sh2); display:flex; flex-direction:column; justify-content:center; }
+  .kin .cell .k { font-size:clamp(9px,.8vw,11px); color:var(--sub); letter-spacing:.3px; }
+  .kin .cell .v { font-size:clamp(11px,1.1vw,14px); line-height:1.5; margin-top:3px; overflow-wrap:anywhere; }
+  .kin .cell.hd { background:var(--fg); color:var(--on-fg); text-align:center; padding:clamp(8px,1vw,12px) 4px; }
+  .kin .cell.hd .v { font-size:clamp(12px,1.3vw,16px); font-weight:600; margin:0; }
+  .kin .cell.gz, .kin .cell.ny { text-align:center; background:transparent; box-shadow:none; }
+  .kin .cell.gz .v { margin:0; } .kin .cell.gz .v-gz.main { font-size:clamp(20px,2.6vw,34px); }
+  .kin .cell.ny .v { font-size:clamp(11px,1vw,13px); margin:0; }
+  .kin .cell.lnk .v { color:var(--accent); }
+  .kin-note { font-size:12px; color:var(--sub); line-height:1.7; margin:10px 4px 0; }
+  .kin-stars { background:var(--soft); border-radius:var(--r); padding:18px clamp(12px,1.6vw,24px); margin-top:16px; box-shadow:var(--sh); }
+  .kin-stars .kh { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .kin-stars .kt { font-size:15px; font-weight:600; } .kin-stars .kd { font-size:13px; color:var(--sub); line-height:1.6; margin-top:3px; }
+  .kin-stars .kh > .chip { background:var(--card); white-space:nowrap; cursor:pointer; box-shadow:var(--sh2); }
+  .kin-stars .chips { gap:8px; }
+  .kin-stars .kchip { background:var(--card); padding:7px 12px; font-size:13px; gap:6px; box-shadow:var(--sh2); cursor:pointer; }
+  .kin-stars .kchip b { font-weight:600; color:var(--sub); font-size:12px; }
+  .kin-stars .kchip.on { box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .kin-stars .kchip small { font-size:11px; color:var(--sub); }
+  .kin-tb { margin-top:4px; }
+  .kin-tb .kr { display:grid; grid-template-columns:6.5em 2.2em 1fr auto; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:14px; }
+  .kin-tb .kr:first-child { border-top:none; } .kin-tb .kr b { font-weight:600; } .kin-tb .ks { color:var(--sub); font-size:12px; } .kin-tb .ka { color:var(--accent); font-size:13px; }
+  .kin-body { margin-top:16px; }
+  .kin-body .bt { font-size:13px; color:var(--sub); margin:0 0 10px; line-height:1.6; }
+  .kin-body .cols { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(8px,1.2vw,16px); }
+  .kin-body .col { background:var(--soft); border-radius:var(--r); padding:clamp(12px,1.4vw,20px) clamp(10px,1.2vw,18px); box-shadow:var(--sh); min-width:0; display:flex; flex-direction:column; gap:clamp(8px,1vw,14px); }
+  .kin-body .pill2 { background:var(--card); border-radius:16px; padding:clamp(10px,1vw,14px) clamp(10px,1vw,16px); font-size:clamp(12px,1.1vw,15px); line-height:1.7; letter-spacing:.3px; box-shadow:var(--sh2); overflow-wrap:anywhere; }
+  .kin-body .pill2 .k, .kin-body .rel .k { font-size:clamp(10px,.85vw,12px); color:var(--sub); display:block; margin-bottom:5px; letter-spacing:.5px; }
+  .kin-body .rel { display:flex; flex-direction:column; gap:8px; }
+  .kin-body .pill2.bad { background:var(--hot); color:var(--on-hot); cursor:pointer; transition:.15s; -webkit-tap-highlight-color:transparent; font-size:clamp(12px,1.1vw,15px); }
+  .kin-body .pill2.bad .k { color:var(--on-hot); opacity:.75; }
+  .kin-body .pill2.bad b { font-weight:700; display:block; font-size:clamp(13px,1.25vw,17px); letter-spacing:1px; }
+  .kin-body .pill2.bad .rs { display:block; margin-top:3px; font-size:clamp(11px,.95vw,13px); opacity:.9; }
+  .kin-body .pill2.bad:hover { filter:brightness(1.05); box-shadow:0 6px 16px rgba(0,0,0,.14); } .kin-body .pill2.bad:active { transform:scale(.98); }
+  .kin-body .none { color:var(--sub); font-size:13px; }
+  /* 格局卡片：来源、互证 */
+  .ge-src { display:flex; flex-wrap:wrap; gap:6px; margin:-6px 0 6px; } .ge-src span { font-size:11px; color:var(--sub); background:var(--soft); border-radius:999px; padding:3px 10px; }
+  .ge-sec .cr { margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); } .ge-sec .cr:first-child { border-top:none; margin-top:4px; padding-top:0; }
+  .ge-sec .cs { font-size:12px; font-weight:600; margin-bottom:4px; } .ge-sec .cn { font-size:12px; color:var(--sub); margin-top:5px; line-height:1.6; }
+  .ge-sec .small { font-weight:400; }
+  /* 更新日志折叠 */
+  .log .lg-hint { font-weight:400; margin-left:6px; }
+  .log .lg-more { margin-top:12px; text-align:center; font-size:13px; color:var(--accent); cursor:pointer; padding:8px; border-radius:12px; transition:.15s; -webkit-tap-highlight-color:transparent; }
+  .log .lg-more:hover { background:var(--card); }
+  /* 神煞页：四柱堆叠成卡片，最上层为当前柱，后方露出页脚可点切换 */
+  .ss-tabs { display:flex; gap:6px; margin-bottom:14px; }
+  .ss-tabs span { padding:7px 16px; border-radius:999px; background:var(--soft); font-size:14px; cursor:pointer; color:var(--sub); transition:.15s; }
+  .ss-tabs span.on { background:var(--fg); color:var(--on-fg); font-weight:500; }
+  .ss-stack { position:relative; margin-bottom:110px; }
+  .ss-card { background:var(--soft); border-radius:var(--r); padding:22px 24px 18px; box-shadow:var(--sh); animation:ssIn .22s; position:relative; z-index:4; }
+  @keyframes ssIn { from { opacity:.3; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+  .ss-card .h { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
+  .ss-card .h .t { font-size:18px; font-weight:600; } .ss-card .h .n { font-size:12px; color:var(--sub); }
+  .ss-card .it { background:var(--card); border-radius:16px; padding:10px 14px; margin-top:8px; cursor:pointer; box-shadow:var(--sh2); transition:.15s; }
+  .ss-card .it:hover { box-shadow:0 0 0 2px var(--fg), var(--sh2); } .ss-card .it:active { transform:scale(.985); }
+  .ss-card .it .t { font-weight:600; font-size:15px; } .ss-card .it .w { font-size:14px; margin-top:3px; line-height:1.6; }
+  .ss-under { position:absolute; height:32px; border-radius:16px; background:var(--card); box-shadow:var(--sh2); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--sub); cursor:pointer; transition:transform .15s; -webkit-tap-highlight-color:transparent; z-index:3; }
+  .ss-under:hover { color:var(--fg); transform:translateY(-2px); } .ss-under:active { transform:scale(.98); }
+  .ss-under b { color:var(--fg); font-weight:500; margin:0 4px; }
+  /* 命盘神煞列：固定一行两个 */
+  .chips.ss2 { display:grid; grid-template-columns:1fr 1fr; gap:4px 5px; }
+  .chips.ss2 .chip { text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0; padding:3px 4px; min-width:0; }
+  /* 左上角深夜模式开关 */
+  .theme-btn { width:32px; height:32px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; margin-right:10px; background:var(--soft); color:var(--sub); font-weight:400; }
+  .theme-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  html.dark .wx { filter:brightness(1.3); }
+  html.dark .lgcell.on .wx, html.dark .pk-item.on .wx { filter:none; }
+  html.dark .lgcell.on .yr, html.dark .lgcell.on .wx sup.yy, html.dark .pk-item.on .yr, html.dark .pk-item.on .wx sup.yy { color:#666 !important; }
   /* 主页：更新日志 / 引用文献 */
   .log { background:var(--soft); border-radius:var(--r); padding:22px 26px; margin-top:16px; box-shadow:var(--sh); }
   .log .lt { font-size:13px; color:var(--sub); margin-bottom:10px; }
@@ -163,10 +222,10 @@
   .quiz-q { font-size:26px; font-weight:500; margin-bottom:22px; letter-spacing:1px; }
   .quiz-opts { display:flex; justify-content:center; gap:12px; }
   .quiz-opt { font:inherit; font-size:24px; width:78px; height:78px; border:none; border-radius:999px; background:var(--soft); cursor:pointer; box-shadow:var(--sh); transition:.15s; }
-  .quiz-opt:hover { background:#e6e6eb; } .quiz-opt:active { transform:scale(.95); }
-  .quiz-opt.bad { background:#fde8e8; box-shadow:0 0 0 2px #b42318; }
+  .quiz-opt:hover { background:var(--hover); } .quiz-opt:active { transform:scale(.95); }
+  .quiz-opt.bad { background:var(--warn); box-shadow:0 0 0 2px #b42318; }
   #gate.shake .quiz-opts { animation:shake .35s; }
-  #pw { width:100%; text-align:center; font-size:18px; letter-spacing:6px; padding:14px 18px; margin-bottom:14px; background:#e9e9ee; border:none; border-radius:999px; outline:none; box-shadow:inset 0 2px 6px rgba(0,0,0,.04); }
+  #pw { width:100%; text-align:center; font-size:18px; letter-spacing:6px; padding:14px 18px; margin-bottom:14px; background:var(--field); border:none; border-radius:999px; outline:none; box-shadow:inset 0 2px 6px rgba(0,0,0,.04); }
   #pw:focus { box-shadow:0 0 0 3px rgba(0,113,227,.25); }
   #pw-msg { color:#b42318; font-size:13px; min-height:20px; margin-top:10px; }
   #gate.shake { animation:shake .35s; }
@@ -174,6 +233,59 @@
   /* 手机端紧凑表（默认隐藏） */
   .mtable { display:none; }
   .mt-wrap { overflow-x:auto; border-radius:30px; }
+  /* 日期、时间按钮；隐藏的 select 只作数据源 */
+  .hidden-dt { display:none; }
+  .dt-field { min-width:170px; }
+  .dt-btn { font:inherit; font-size:16px; text-align:left; padding:11px 16px; border-radius:14px; border:1px solid #e3e3e8; background:var(--card); color:var(--fg); cursor:pointer; min-width:170px; box-shadow:0 2px 6px rgba(0,0,0,.04); transition:.15s; }
+  .dt-btn:active { transform:scale(.98); }
+  /* 日历 */
+  .cal-nav { display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0 10px; font-size:16px; }
+  .cal-ar { width:32px; height:32px; border-radius:50%; background:var(--soft); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:15px; user-select:none; }
+  .cal-ar:hover { background:#e2e2e8; } .cal-nav b { min-width:72px; text-align:center; }
+  .cal-mo { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; }
+  .cal-mo span { font-size:12px; padding:5px 9px; border-radius:999px; background:var(--soft); cursor:pointer; }
+  .cal-mo span.on { background:var(--fg); color:var(--on-fg); }
+  .cal-wd, .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+  .cal-wd span { font-size:11px; color:var(--sub); padding:4px 0; }
+  .cal-d { font-size:14px; padding:9px 0; border-radius:12px; cursor:pointer; transition:.12s; }
+  .cal-d:hover { background:#e2e2e8; } .cal-d.wk { color:var(--sub); } .cal-d.on { background:var(--fg); color:var(--on-fg); font-weight:500; }
+  /* 时间 */
+  .tp-t { font-size:12px; color:var(--sub); margin:12px 0 6px; }
+  .tp-row { display:flex; flex-wrap:wrap; gap:6px; }
+  .tp-o { font-size:13px; min-width:40px; text-align:center; padding:7px 8px; border-radius:10px; background:var(--soft); cursor:pointer; }
+  .tp-o.on { background:var(--fg); color:var(--on-fg); }
+  .tp-foot { display:flex; justify-content:space-between; align-items:center; margin-top:18px; }
+  /* 格局页 */
+  /* 格局：大卡片竖排，卡片顶部先标出成格所对应的柱 */
+  .ge-sum { display:flex; gap:10px; margin:0 0 14px; font-size:13px; color:var(--sub); } .ge-sum span { background:var(--soft); border-radius:999px; padding:4px 12px; } .ge-sum b { color:var(--fg); margin-left:4px; } .ge-sum .off { opacity:.6; }
+  .ge-rt { font-size:14px; color:var(--sub); font-weight:600; margin:22px 4px 10px; letter-spacing:1px; }
+  .ge-sub { font-size:12px; color:var(--hot); font-weight:600; margin:14px 4px 8px; }
+  .ge-card { background:var(--card); border-radius:var(--r); box-shadow:var(--sh); padding:clamp(14px,1.8vw,24px); margin-bottom:14px; border-left:5px solid var(--accent); }
+  .ge-card.cong { border-left-color:var(--hot); }
+  .gc-hd { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 12px; }
+  .gc-t { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .gc-t h3 { margin:0; font-size:clamp(18px,1.8vw,24px); font-weight:700; }
+  .gc-tag { font-size:12px; background:var(--soft); color:var(--sub); border-radius:999px; padding:3px 10px; } .gc-tag.tg-cong { background:var(--hot); color:var(--on-hot); font-weight:600; }
+  .gc-meta { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--sub); } .gc-meta span:first-child { color:var(--accent); font-weight:600; } .ge-card.cong .gc-meta span:first-child { color:var(--hot); }
+  .gc-mini { margin-top:14px; } .ge-mini { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:8px; max-width:520px; }
+  .gm { display:flex; flex-direction:column; align-items:center; padding:8px 4px; border-radius:14px; background:var(--soft); opacity:.5; transition:.15s; } .gm small { font-size:11px; color:var(--sub); } .gm b { font-size:clamp(18px,2vw,26px); font-weight:700; letter-spacing:4px; line-height:1.2; }
+  .gm.on { opacity:1; background:var(--accent); box-shadow:0 4px 14px rgba(0,0,0,.12); transform:translateY(-2px); } .gm.on small { color:rgba(255,255,255,.78); } .gm.on b, .gm.on b * { color:#fff !important; }
+  .gc-note { font-size:12px; color:var(--sub); margin:8px 2px 0; }
+  .gc-body { margin-top:14px; display:flex; flex-direction:column; gap:12px; }
+  .gs .gt { font-size:12px; color:var(--sub); margin-bottom:4px; letter-spacing:.5px; } .gs .gb { font-size:clamp(14px,1.15vw,16px); line-height:1.8; }
+  .gs.judge .gb { font-size:clamp(15px,1.3vw,18px); font-weight:600; }
+  .gs .q { color:var(--q); }
+  .gc-more summary { font-size:13px; color:var(--accent); cursor:pointer; padding:8px 0; -webkit-tap-highlight-color:transparent; } .ge-card.cong .gc-more summary { color:var(--hot); }
+  .gc-more .gs { margin-top:10px; }
+  .cr { margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); } .cr:first-child { border-top:none; margin-top:4px; padding-top:0; } .cs { font-size:12px; font-weight:600; margin-bottom:4px; } .cn { font-size:12px; color:var(--sub); margin-top:5px; line-height:1.6; }
+  .ss-cr { margin-top:8px; } .ss-cs { font-size:12px; font-weight:600; margin-bottom:2px; }
+  .ge-sec { margin-top:14px; } .ge-sec .t { font-size:12px; color:var(--sub); margin-bottom:4px; } .ge-sec p { margin:0; line-height:1.65; font-size:14px; } .ge-sec .q { color:var(--q); }
+  @media (max-width:600px) {
+    .ge-card { border-left-width:4px; } .ge-mini { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:none; } .gm.on { transform:none; }
+    .kin-body .cols { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .kin-tb .kr { grid-template-columns:5.5em 2em 1fr; } .kin-tb .ka { grid-column:1 / -1; }
+    .dt-field { min-width:0; width:100%; } .dt-btn { width:100%; min-width:0; } .cal-d { padding:10px 0; }
+    .ge-chip { font-size:13px; padding:7px 12px; }
+  }
   @media (max-width:900px) {
     .rel-wrap { grid-template-columns:1fr; } .rel-card.yun { width:auto; max-width:none; }
     h1 { font-size:30px; } .nav { gap:10px; padding:12px 14px; } .tab { padding:6px 9px; font-size:13px; }
@@ -191,29 +303,30 @@
     .board-wrap { display:none; }
     .mtable { display:grid; grid-template-columns:34px repeat(6,minmax(0,1fr)); gap:6px; background:var(--soft); border-radius:30px; padding:10px; box-shadow:var(--sh); margin-top:6px; }
     .mtable .ml { font-size:10px; color:var(--sub); display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.3; padding:4px 0; }
-    .mtable .c { background:#fff; border-radius:16px; padding:8px 3px; text-align:center; min-width:0; font-size:12px; line-height:1.6; overflow-wrap:anywhere; box-shadow:0 4px 10px rgba(0,0,0,.05); }
-    .mtable .c.hd { background:#e9e9ee; box-shadow:none; font-size:12px; color:var(--sub); padding:9px 3px 8px; } .mtable .c.hd b { color:var(--fg); font-weight:500; display:block; } .mtable .c.hd span { font-size:10px; }
+    .mtable .c { background:var(--card); border-radius:16px; padding:8px 3px; text-align:center; min-width:0; font-size:12px; line-height:1.6; overflow-wrap:anywhere; box-shadow:0 4px 10px rgba(0,0,0,.05); }
+    .mtable .c.hd { background:var(--field); box-shadow:none; font-size:12px; color:var(--sub); padding:9px 3px 8px; } .mtable .c.hd b { color:var(--fg); font-weight:500; display:block; } .mtable .c.hd span { font-size:10px; }
     .mtable .g { font-size:28px; font-weight:300; }
     .mtable .c[onclick], .mtable .list > div[onclick] { cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .12s; }
     .mtable .c[onclick]:active, .mtable .list > div[onclick]:active { transform:scale(.96); }
     .mtable .list { text-align:left; font-size:11px; line-height:1.5; display:flex; flex-direction:column; gap:3px; }
     .mtable .list > div { background:var(--soft); border-radius:10px; padding:3px 6px; }
-    .mtable .list > div[onclick] { background:#fff; box-shadow:0 3px 8px rgba(0,0,0,.07); }
-    .mtable .lk { color:var(--accent); } .mtable .dim { color:#c0c0c4; }
+    .mtable .list > div[onclick] { background:var(--card); box-shadow:0 3px 8px rgba(0,0,0,.07); }
+    .mtable .lk { color:var(--accent); } .mtable .dim { color:var(--dim); }
     .mtable .tag { font-size:10px; padding:1px 6px; margin:0 3px 2px 0; }
     .dygrid-wrap .dygrid { min-width:840px; }
-    .kin { grid-template-columns:1fr 1fr; gap:10px; } .kin .cap { padding:16px 10px; } .kin .v { font-size:13px; }
   }
 </style>
 </head>
 <body class="locked">
 <div id="gate"><div class="gate-card"><div class="gate-title">三命法排盘</div><div class="gate-sub">入门问答 · 答对即可使用</div><div id="quiz-q" class="quiz-q"></div><div id="quiz-opts" class="quiz-opts"></div><div id="pw-msg"></div></div></div>
 <header><div class="nav">
+  <span class="mini-btn theme-btn" id="themeBtn" onclick="tglTheme()" title="切换深夜模式"></span>
   <div class="brand">三命法排盘</div><span class="mini-btn lock-btn" onclick="lockGate()" title="锁定页面">锁定</span>
   <div class="tabs">
     <span class="tab on" data-v="home">主页</span>
     <span class="tab" data-v="chart">命盘</span>
     <span class="tab" data-v="ss">神煞</span>
+    <span class="tab" data-v="ge">格局</span>
     <span class="tab" data-v="kin">宫位和六亲</span>
   </div>
 </div></header>
@@ -224,19 +337,17 @@
     <div class="card">
       <div class="row" style="margin-bottom:22px">
         <div class="field"><label>姓名</label><input id="name" placeholder="可不填"></div>
-        <div class="field"><label>性别</label><div class="seg" id="segG"><span class="on" data-v="男">男命</span><span data-v="女">女命</span></div></div>
+        <div class="field"><label>性别</label><div class="seg" id="segG"><span class="on" data-v="男">乾造</span><span data-v="女">坤造</span></div></div>
         <div class="field"><label>输入方式</label><div class="seg" id="segMode"><span class="on" data-v="birth">按生辰</span><span data-v="bazi">按八字</span></div></div>
       </div>
       <div id="modeBirth">
         <div class="row" style="margin-bottom:22px">
-          <div class="field"><label>出生年</label><select id="y"></select></div>
-          <div class="field"><label>月</label><select id="mo"></select></div>
-          <div class="field"><label>日</label><select id="da"></select></div>
-          <div class="field"><label>时</label><select id="hh"></select></div>
-          <div class="field"><label>分</label><select id="mi"></select></div>
+          <div class="field dt-field"><label>出生日期</label><button type="button" class="dt-btn" id="dateBtn" onclick="openCal()">—</button></div>
+          <div class="field dt-field"><label>出生时间</label><button type="button" class="dt-btn" id="timeBtn" onclick="openTimePick()">—</button></div>
           <div class="field" style="min-width:220px"><label>出生地点</label><select id="city" style="max-width:260px"></select></div>
           <div class="field hidden" id="lonRow"><label>经度（东经）</label><input type="number" id="lon" step="0.01" value="121.47" style="min-width:110px"></div>
         </div>
+        <div class="hidden-dt"><select id="y"></select><select id="mo"></select><select id="da"></select><select id="hh"></select><select id="mi"></select></div>
         <div class="row" style="margin-bottom:26px">
           <div class="field"><label>年柱分界</label><div class="seg" id="segYB"><span class="on" data-v="lichun">立春</span><span data-v="zhengshuo">正月朔</span></div></div>
           <div class="field"><label>子时分界</label><div class="seg" id="segZI"><span class="on" data-v="lingdian">零点换日</span><span data-v="23">23 点换日</span></div></div>
@@ -249,7 +360,10 @@
           <div class="field"><label>日柱</label><select id="bz2"></select></div>
           <div class="field"><label>时柱</label><select id="bz3"></select></div>
         </div>
-        <p class="small" style="margin:-10px 0 20px">按八字输入时没有生辰，不排大运、流年与起运，只看原局。</p>
+        <div class="row" style="margin-bottom:12px">
+          <div class="field" style="min-width:300px"><label>八字所在年份</label><select id="bzY"></select></div>
+        </div>
+        <p class="small" style="margin:0 0 20px" id="bzYNote">按八字输入时没有生辰：不选年份则只看原局；选定所在年份后，可反推出唯一的公历日期与时辰，从而排大运、流年与起运。</p>
       </div>
       <button class="btn" id="go">排盘</button>
     </div>
@@ -258,11 +372,13 @@
       <div class="ref"><b>《三车一览》</b><span>　十干禄、天乙/太极/天官/天福/福星诸贵、天厨禄、驿马、将星、华盖、天德</span></div>
       <div class="ref"><b>《三命通会》</b><span>　卷二合禄合马合贵、卷三诸神煞（羊刃、空亡、孤辰寡宿、勾绞、天罗地网、德秀、三奇、学堂词馆、正印等）、卷六夹禄拱禄</span></div>
       <div class="ref"><b>《五行精纪》</b><span>　十干发用定数；卷二十一夹禄乡、夹禄窠（引阎东叟书）</span></div>
-      <div class="ref"><b>《兰台妙选》《应天歌》</b><span>　年为本、日为主；四柱六亲与宫位所主</span></div>
+      <div class="ref"><b>《兰台妙选》《应天歌》</b><span>　年为本、日为主；四柱六亲与宫位所主；《应天歌》罗纹贵人、自生带贵、聚生、死中得母诸格</span></div>
+      <div class="ref"><b>《三命通会》卷六、卷七</b><span>　日贵、日德、魁罡、拱禄拱贵、六阴朝阳、六乙鼠贵、一行得气诸格；干支所属身体部位与疾病</span></div>
     </div>
   </section>
   <section class="view" id="v-chart"></section>
   <section class="view" id="v-ss"></section>
+  <section class="view" id="v-ge"></section>
   <section class="view" id="v-kin"></section>
 </main>
 <div class="modal hidden" id="modal"><div class="mbox" id="mbox"></div></div>
@@ -9087,7 +9203,291 @@ var LM = (function () {
     return out;
   }
 
-  return { GAN, ZHI, JIAZI, CS, HAI, PO, XING, SAN_HUI, shenSha, paipan, shenSha, gz, nayin, nyElem, lu, yangRen, feiRen, elemCs, ganCs, heIdx, FA_YONG, fyPos, fyName, YANG, PI, zOf, zi, gi, gzi, CHONG, LIU_HE, xunKong, SAN_HE, SAN_HE_NAME, ELEM_OF_ZHI };
+  // ---- 格局判定（《续编星命总括新集》贵格门、格例门；《兰台妙选》上篇）----
+  // 以年干为命主（「甲人」「寅生人」皆指年命），日为君相、时为帝座；只输出入格者。
+  const XB = '《续编星命总括新集》';
+  const TK = s => Object.fromEntries(s.split(/\s+/).filter(Boolean).map(x => [x.slice(0, 2), x.slice(2)]));
+  const G2 = { 甲: '甲乙', 乙: '甲乙', 丙: '丙丁', 丁: '丙丁', 戊: '戊己', 己: '戊己', 庚: '庚辛', 辛: '庚辛', 壬: '壬癸', 癸: '壬癸' };
+  const KU = { 金: '丑', 火: '戌', 木: '未', 水: '辰', 土: '辰' };
+  const GUAN = g => GAN[(gi(g) + (YANG(g) ? 7 : 5)) % 10], GUI = g => GAN[(gi(g) + 6) % 10];   // 年干之正官（克我、阴阳相反）与七杀（同阴阳相克）
+  const GE = {
+    tianguan: { group: '官禄十贵门', name: '天官贵', pos: { 甲: '酉', 乙: '申', 丙: '子', 丁: '亥', 戊: '卯', 己: '寅', 庚: '午', 辛: '巳', 壬: '午', 癸: '巳' }, at: [2, 3], excl: ['破禄', '空亡', '空禄'],
+      tbl: { 甲: TK('乙酉伏禄 丁酉破禄 己酉合禄 辛酉正禄 癸酉空亡'), 乙: TK('甲申伏禄 丙申破禄 戊申旺禄 庚申正禄 壬申空亡'), 丙: TK('甲子进禄 丙子伏禄 戊子正禄 庚子旺禄 壬子冲禄'), 丁: TK('乙亥空禄 丁亥伏禄 己亥旺禄 辛亥正禄 癸亥破禄'), 戊: TK('乙卯正禄 丁卯空禄 己卯伏禄 辛卯进禄 癸卯合禄'), 己: TK('甲寅合禄 丙寅空禄 戊寅伏禄 庚寅破禄 壬寅旺禄'), 庚: TK('甲午旺禄 丙午破禄 戊午空禄 庚午伏禄 壬午正禄'), 辛: TK('乙巳进禄 丁巳破禄 己巳空禄 辛巳伏禄 癸巳正禄'), 壬: TK('甲午正禄 丙午旺禄 戊午破禄 庚午空禄 壬午伏禄'), 癸: TK('乙巳正禄 丁巳旺禄 己巳破禄 辛巳进禄 癸巳伏禄') },
+      posWhy: g => `年干${g}以${GUAN(g)}为官，${GUAN(g)}禄在{pos}，{pos}为贵禄`,
+      judge: { '正禄': '值正者，却又少力', '旺禄': '旺与进，不失为两制', '进禄': '旺与进，不失为两制', '伏禄': '值伏，不失为正郎', '冲禄': '值冲，乃先骞滞后贵达，或先贵达后骞滞', '合禄': '该柱天干与年干相合，故曰合禄' },
+      rule: '以年干之官星为准，取官星之禄支为贵禄位（甲酉、乙申、丙子、丁亥、戊卯、己寅、庚午、辛巳、壬午、癸巳）；须日柱（君相）、时柱（帝座）落在贵禄位上，再由该柱天干定正、伏、破、合、旺、进、冲、空亡。破禄、空亡不入格；惟年命纳音属金、火者，贵禄落空亡不作庸常论（金空则响、火空则明），仍入格。',
+      quote: '甲爱金鸡乙爱猴，丁猪丙鼠己寅头，戊寻玉兔庚壬马，辛癸逢蛇官未休。帝座者，时也。君相者，日也。', src: XB + '卷一·一曰天官贵' },
+    wenguan: { group: '官禄十贵门', name: '文馆贵', grp: true, pos: { 甲乙: '亥', 丙丁: '寅', 戊己: '申', 庚辛: '巳', 壬癸: '申' }, at: [2, 3], excl: ['克破', '空亡'],
+      tbl: { 甲乙: TK('乙亥本家 丁亥财气 己亥官合 辛亥克破 癸亥空亡'), 丙丁: TK('甲寅克破 丙寅本家 戊寅驳杂 庚寅财气 壬寅官合'), 戊己: TK('甲申财气 丙申空亡 戊申本家 庚申克破 壬申驳杂'), 庚辛: TK('乙巳克破 丁巳官合 己巳财气 辛巳本家 癸巳虚名'), 壬癸: TK('甲申本家 丙申财气 戊申克破 庚申空亡 壬申本家') },
+      posWhy: k => `${k}生人，文馆在{pos}（取长生位）`,
+      judge: { '本家': '值本家者，亦才调及第之人', '财气': '财气、官合，非大贵儒不可当之', '官合': '财气、官合，非大贵儒不可当之', '虚名': '值虚，名贵而不实，或不了举之人', '驳杂': '值驳杂，乃为方术技巧之命' },
+      rule: '取长生位为文馆：甲乙在亥、丙丁在寅、戊己壬癸在申、庚辛在巳；日柱、时柱落在文馆位即值之，再由该柱天干定本家、财气、官合、虚名、驳杂、克破、空亡。克破、空亡为无益之贵，遇如不遇，不入格。',
+      quote: '甲乙逢亥，丙丁寅，戊己壬癸共居申。庚辛巳位为文馆，须知挺特是才人。', src: XB + '卷一·二曰文馆贵' },
+    keming: { group: '官禄十贵门', name: '科名贵', grp: true, pos: { 甲乙: '寅', 丙丁: '亥', 戊己: '巳', 庚辛: '申', 壬癸: '巳' }, at: [2, 3], excl: ['驳杂'],
+      tbl: { 甲乙: TK('甲寅旺 丙寅带食 戊寅真 庚寅带禄 壬寅假'), 丙丁: TK('乙亥空亡 丁亥驳杂 己亥旺 辛亥真 癸亥假'), 戊己: TK('乙巳旺 丁巳空亡 己巳假 辛巳驳杂 癸巳真'), 庚辛: TK('甲申旺 丙申假 戊申空亡 庚申真 壬申带禄'), 壬癸: TK('乙巳真 丁巳假 己巳驳杂 辛巳空亡 癸巳本家') },
+      posWhy: k => `${k}生人，科名在{pos}`,
+      judge: { '旺': '值旺，须文馆辅之，若无文馆，定须两举及第之人', '真': '值真科名', '带禄': '带禄，多受荫，有官之人', '带食': '带食神', '假': '值假，虽有文馆，亦三十以后三举、四举及第之人', '本家': '值本家，乃常甲中第之人', '空亡': '值空亡，主为人性巧，九流方术技艺中人' },
+      rule: '甲乙生人须见寅，丙丁逢亥，戊己壬癸在巳，庚辛在申；要在日柱、时柱值之，再由该柱天干定旺、真、带禄、带食、假、本家、空亡、驳杂。驳杂则遇如不遇，不入格。',
+      quote: '甲乙生人须见寅，丙丁逢亥始为真。戊己壬癸俱在巳，庚辛申上是科名。', src: XB + '卷二·三曰科名贵' },
+  };
+  Object.assign(GE, {
+    tiande: { group: '官禄十贵门', name: '天德贵', pos: { 甲: '未', 乙: '辰', 丙: '巳', 丁: '寅', 戊: '丑', 己: '戌', 庚: '午', 辛: '申', 壬: '卯', 癸: '卯' }, at: [0, 1, 2, 3, 4], excl: ['逆'],
+      tbl: { 甲: TK('乙未伏 丁未比 己未合 辛未官 癸未德'), 乙: TK('甲辰伏 丙辰比 戊辰财 庚辰官 壬辰逆'), 丙: TK('乙巳财 丁巳伏 己巳逆 辛巳合 癸巳官'), 丁: TK('甲寅比 丙寅伏 戊寅逆 庚寅财 壬寅官'), 戊: TK('乙丑官 丁丑比 己丑伏 辛丑逆 癸丑财'), 己: TK('甲戌官 丙戌比 戊戌伏 庚戌逆 壬戌财'), 庚: TK('甲午财 丙午逆 戊午比 庚午伏 壬午福'), 辛: TK('甲申财 丙申官 戊申比 庚申伏 壬申逆'), 壬: TK('乙卯逆 丁卯财 己卯官 辛卯比 癸卯伏'), 癸: TK('乙卯逆 丁卯财 己卯逆 辛卯比 癸卯伏') },
+      posWhy: g => `${g}人天德在{pos}`,
+      judge: { '官': '值官德，不为官也，定禄位须属高下分之', '财': '值财德者，乃主财服众之人，富者十常八九', '比': '值比德，主姿禀纯厚，上下和叶', '合': '甲与己合，故曰合德', '德': '该柱天干为年干之印，天元印也，故曰德', '福': '如庚人壬午，官星合年干，用食贵，取之为福德', '伏': '天元同类，故曰伏德' },
+      rule: '甲羊乙龙丙蛇亨，丁虎戊牛己犬鸣，庚马辛猴壬癸兔；按年干定天德之位，四柱、胎元值之即入格，再由该柱天干定伏、比、合、官、德、财、福、逆。逆德不入格。日、时值之最有力（胎值初主、月值中主、日值末主、时值终身）。',
+      quote: '甲羊乙龙丙蛇亨，丁虎戊牛己犬鸣。庚马辛猴壬癸兔，此为天德贵人名。', src: XB + '卷二·四曰天德贵' },
+    fuxing: { group: '官禄十贵门', name: '福星贵', pos: { 甲: '寅', 乙: '丑', 丙: '子', 丁: '亥', 戊: '申', 己: '未', 庚: '午', 辛: '巳', 壬: '辰', 癸: '丑' }, at: [1, 2, 3, 4], excl: ['破福'], w: { 3: '时上遇之，一当其二', 2: '日上遇之，一当其一', 1: '月上遇之，二当其一', 4: '胎上遇之，三当其一' },
+      tbl: { 甲: TK('甲寅正福 丙寅旺福 戊寅浊福 庚寅破福 壬寅清福'), 乙: TK('乙丑正福 丁丑旺福 己丑浊福 辛丑破福 癸丑清福'), 丙: TK('丙子正福 甲子清福 戊子旺福 庚子浊福 壬子破福'), 丁: TK('乙亥清福 丁亥正福 己亥旺福 辛亥浊福 癸亥破福'), 戊: TK('甲申破福 丙申清福 戊申正福 庚申旺福 壬申浊福'), 己: TK('乙未破福 丁未清福 己未正福 辛未旺福 癸未浊福'), 庚: TK('甲午浊福 丙午破福 戊午清福 庚午正福 壬午旺福'), 辛: TK('乙巳浊福 丁巳破福 己巳清福 辛巳正福 癸巳旺福'), 壬: TK('甲辰旺福 丙辰浊福 戊辰破福 庚辰清福 壬辰正福'), 癸: TK('乙丑旺福 丁丑浊福 己丑破福 辛丑清福 癸丑正福') },
+      posWhy: g => `${g}人福星在{pos}`,
+      judge: { '正福': '值正福，享异福，衣食自然，纵五行驳杂，不失为入仕之人，富贵两全', '旺福': '值旺福，多主父母荫下，平生享福之人', '清福': '值清，若五行纯美，四柱有归，多主显职之官', '浊福': '值浊，多享浊福，有富无贵之人' },
+      rule: '甲丙相邀入蛇乡（甲人见寅），戊猴己未丁宜亥，乙癸逢牛，庚趋马头辛到巳，壬骑龙背；月、日、时、胎元值之即入格，再由该柱天干定正、旺、清、浊、破福。破福不入格。时上一当其二，日上一当其一，月上二当其一，胎上三当其一。',
+      quote: '甲丙相邀入號乡，更游鼠穴最高强。戊猴己未丁宜亥，乙癸逢牛福禄昌。庚趋马头辛到巳，壬骑龙背喜非常。', src: XB + '卷三·五曰福星贵' },
+    tianyi: { group: '官禄十贵门', name: '天乙贵', pos: { 甲: ['丑', '未'], 戊: ['丑', '未'], 庚: ['丑', '未'], 乙: ['子', '申'], 己: ['子', '申'], 丙: ['亥', '酉'], 丁: ['亥', '酉'], 壬: ['卯', '巳'], 癸: ['卯', '巳'], 辛: ['午', '寅'] }, at: [0, 1, 2, 3], excl: ['虚名'], multi: true,
+      tbl: { 甲: TK('乙丑虚名 丁丑自立 己丑恃势 辛丑真正 癸丑本家 乙未虚名 丁未自立 己未恃势 辛未真正 癸未本家'), 戊: TK('乙丑恃势 丁丑真正 己丑自立 辛丑本家 癸丑虚名 乙未恃势 丁未真正 己未自立 辛未本家 癸未虚名'), 庚: TK('乙丑本家 丁丑真正 己丑虚名 辛丑自立 癸丑有气 乙未本家 丁未真正 己未虚名 辛未自立 癸未有气'), 乙: TK('甲子虚名 丙子自立 戊子恃势 庚子真正 壬子本家 甲申自立 丙申恃势 戊申真正 庚申本家 壬申虚名'), 己: TK('甲子真正 丙子有气 戊子自立 庚子本家 壬子虚名 甲申真正 丙申自立 戊申本家 庚申虚名 壬申恃势'), 丙: TK('乙亥本家 丁亥恃势 己亥自立 辛亥有气 癸亥真正 乙酉虚名 丁酉本家 己酉恃势 辛酉自立 癸酉真正'), 丁: TK('乙亥本家 丁亥恃势 己亥自立 辛亥有气 癸亥虚名 乙酉虚名 丁酉本家 己酉恃势 辛酉自立 癸酉有气'), 壬: TK('乙卯本家 丁卯有气 己卯真正 辛卯恃势 癸卯自立 乙巳有气 丁巳虚名 己巳真正 辛巳自立 癸巳本家'), 癸: TK('乙卯本家 丁卯有气 己卯虚名 辛卯恃势 癸卯自立 乙巳有气 丁巳虚名 己巳恃势 辛巳自立 癸巳本家'), 辛: TK('甲午本家 丙午恃势 戊午虚名 庚午自立 壬午有气 甲寅恃势 丙寅虚名 戊寅自立 庚寅有气 壬寅本家') },
+      posWhy: g => `${g}人天乙贵人在{pos}`,
+      judge: { '真正': '须值真正与有气，当主为人胆大不弱，所谓温厚，终为享福享贵之人', '有气': '须值真正与有气，当主为人胆大不弱，所谓温厚，终为享福享贵之人', '恃势': '值恃势者，多生富贵之家，受祖宗庇荫，富贵也', '自立': '值自立，乃先贱后贵，或先贫后富也', '本家': '值本家，无所辖偏贵之人命，则胥吏之人，若五行纯粹，可以入仕' },
+      rule: '甲戊庚牛羊，乙己鼠猴方，丙丁猪鸡位，壬癸兔蛇场，六辛逢马虎；以年干定天乙贵人二位，四柱值之即入格，再由该柱天干定真正、有气、恃势、自立、本家、虚名。虚名不入格。',
+      quote: '甲戊庚牛羊，乙己鼠猴方。丙丁猪鸡位，壬癸兔蛇场。六辛逢马虎，此是贵人乡。', src: XB + '卷三·六曰天乙贵' },
+    guilu: { group: '禄马印绶门', name: '贵禄', pos: { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' }, at: [0, 1, 2, 3], excl: ['破禄', '空禄'],
+      tbl: { 甲: TK('甲寅正禄 丙寅旺禄 戊寅财禄 庚寅破禄 壬寅空禄'), 乙: TK('乙卯正禄 丁卯旺禄 己卯财禄 辛卯破禄 癸卯空禄'), 丙: TK('乙巳空禄 丁巳旺禄 己巳进禄 辛巳正禄 癸巳官禄'), 丁: TK('甲午空禄 丙午旺禄 戊午进禄 庚午财禄 壬午官禄'), 戊: TK('乙巳破禄 丁巳空禄 己巳旺禄 辛巳进禄 癸巳官禄'), 己: TK('甲午官禄 丙午空禄 戊午旺禄 庚午进禄 壬午财禄'), 庚: TK('甲申财禄 丙申破禄 戊申空禄 庚申正禄 壬申旺禄'), 辛: TK('乙酉财禄 丁酉破禄 己酉空禄 辛酉正禄 癸酉旺禄'), 壬: TK('乙亥进禄 丁亥财禄 己亥官禄 辛亥空禄 癸亥正禄'), 癸: TK('甲子进禄 丙子财禄 戊子官禄 庚子空禄 壬子正禄') },
+      posWhy: g => `${g}禄在{pos}`,
+      judge: { '正禄': '值正禄者，四柱清秀，食禄大贵之人也，纵四柱驳杂，也不失为大富', '财禄': '值财禄者，富有之人', '进禄': '值进神，多横发财禄之人', '官禄': '值官贵，利君子不利小人。根基牢实，官禄丰厚', '旺禄': '值旺禄（食神之禄，又名名位禄）' },
+      rule: '十干禄位：甲寅、乙卯、丙戊巳、丁己午、庚申、辛酉、壬亥、癸子；四柱落在禄位即值之，再由该柱天干定正禄、财禄、进禄、官禄、旺禄（名位）、破禄、空禄。破禄、空禄不入格。禄须四柱回环，禄元同位，虽不贵而亦富。',
+      quote: '四柱回环是贵人，进官财旺正俱荣。无成僧道因名位，不遇空亡值破贫。', src: XB + '卷四·一曰贵禄' },
+    guanlu: { group: '禄马印绶门', name: '官禄', pos: null, at: [0, 1, 2, 3], excl: ['冲官', '破官', '虚名'],
+      tbl: { 甲: TK('辛丑库官 辛卯冲官 辛巳生成 辛未合官 辛酉生成 辛亥虚名'), 乙: TK('庚子虚名 庚寅冲官 庚辰合官 庚午破官 庚申生成 庚戌旺官'), 丙: TK('癸丑旺官 癸卯破官 癸巳虚名 癸未冲官 癸酉暗合 癸亥生成'), 丁: TK('壬子生成 壬寅合官 壬辰库官 壬午带禄 壬申生成 壬戌破官'), 戊: TK('乙丑破官 乙卯生成 乙巳虚名 乙未库官 乙酉冲官 乙亥生成'), 己: TK('甲子虚名 甲寅生成 甲辰旺官 甲午带禄 甲申冲官 甲戌合官'), 庚: TK('丁丑库官 丁卯合官 丁巳生成 丁未暗合 丁酉旺官 丁亥破官'), 辛: TK('丙子破官 丙寅生成 丙辰虚名 丙午旺官 丙申合官 丙戌库官'), 壬: TK('己丑暗合 己卯破官 己巳虚名 己未合官 己酉破官 己亥生成'), 癸: TK('戊子生成 戊寅虚名 戊辰库官 戊午冲官 戊申生成 戊戌旺官') },
+      posWhy: g => `年干${g}以${GUAN(g)}为官，四柱见官星干支`,
+      judge: { '生成': '值生成者为上，四柱中更遇五福，无不为官', '旺官': '带禄与旺，五行清秀，则承祖宗荫贵', '库官': '值库，多得官、中横财，多为富庶人', '合官': '官星得合', '暗合': '值暗合者，多找贵人提携，横成名利之兆也', '带禄': '官星带禄，承祖宗荫贵' },
+      rule: '以年干之官星干支为准（如甲用辛为官），四柱见官星干支即值之，再由其地支定生成、旺官、库官、合官、暗合、带禄、冲官、破官、虚名。冲官、破官、虚名不入格。时上值之，须少年早入官品。',
+      quote: '生成官印正官荣，有气之中號大名。冲破若临君且惧，须防狱讼及官刑。', src: XB + '卷四·四曰官禄' },
+    magui: { group: '印命奇马食库', name: '马贵', pos: { 0: '寅', 1: '巳', 2: '申', 3: '亥' }, at: [2, 3, 4], excl: ['鬼气'], byHe: true, w: { 3: '帝座见之为上', 2: '君相见之次之', 4: '胎元见之又次之' },
+      tbl: { 0: TK('甲寅骐骥 丙寅财气 戊寅鬼气 壬寅生成 庚寅病气'), 1: TK('乙巳病气 丁巳财气 己巳骐骥 辛巳鬼气 癸巳生成'), 2: TK('甲申鬼气 丙申骐骥 戊申病气 庚申生成 壬申财气'), 3: TK('乙亥鬼气 丁亥生成 己亥财气 辛亥骐骥 癸亥病气') },
+      posWhy: h => `年支属${SAN_HE_NAME[h]}，驿马在{pos}`,
+      judge: { '骐骥': '值骐骥（良马也）为最难得也', '财气': '值财马者，灵敏博学，有识之人，五行纯粹，亦可入仕', '生成': '值生马，多旅况也，故曰生马不能久坐也', '病气': '值病马者，宜坐肆居家，不可出入，故曰病马不能久行也' },
+      rule: '驿马以年支三合取：申子辰马在寅、亥卯未马在巳、寅午戌马在申、巳酉丑马在亥；时柱（帝座）见之为上，日柱（君相）次之，胎元又次之，再由马柱纳音定骐骥、财气、生成、病气、鬼气。鬼气不入格；马在年柱为「马朝元」，不入格。',
+      quote: '五行遇马最为奇，鬼马皆愁在日时。骐骥若亲于帝座，临戎御敌不须疑。', src: XB + '卷五·八曰马贵' },
+  });
+  function geJu(r) {
+    const P = r.pillars, out = [], yg = P[0].g, yz = P[0].z, yE = r.yearE, h = heIdx(yz);
+    P.forEach(p => { p.gz = p.g + p.z; });
+    const ty = gz => ({ g: gz[0], z: gz[1], gz, nyE: nyElem(gzi(gz)) });
+    const P5 = P.map((p, i) => ({ g: p.g, z: p.z, gz: p.g + p.z, nyE: p.nyE, name: PI[i] })).concat([{ ...ty(r.taiYuan), name: '胎元' }]);
+    // 柱位：未显式给出时，由「见于」文字推出（年→0、月→1、日→2、时→3、胎→4）
+    const posFromAt = at => { if (/四柱/.test(at)) return [0, 1, 2, 3]; const r = []; if (/年/.test(at)) r.push(0); if (/月/.test(at)) r.push(1); if (/日/.test(at)) r.push(2); if (/时/.test(at)) r.push(3); if (/胎/.test(at)) r.push(4); return r; };
+    const add = (group, name, status, at, why, rule, quote, src, judge, ex) => out.push({ group, name, status, at, why, rule, quote, src, judge: judge || '', cong: !!(ex && ex.cong), pos: (ex && ex.pos) || posFromAt(at) });
+    const shi = GAN[(gi(yg) + 2) % 10], gui = GUI(yg);             // 年干之食神、鬼（七杀）
+    const yGE = '木木火火土土金金水水'[gi(yg)], yNy = r.pillars[0].nayin;
+    const zs = P.map(p => p.z), gs = P.map(p => p.g);
+    // —— 查表格：年干（或年支三合）→ 贵位 → 该柱干支 → 状态 ——
+    // 从格：日、时为正位；月、胎为借用（卷八「臣欲合君：时君也，日臣也」；福星贵「月上遇之二当其一，胎上遇之三当其一」）。年柱为禄、贵所不计之位，马在年为「马朝元」不入格。
+    [[GE.tianguan, [1, 2, 3, 4]], [GE.wenguan, [1, 2, 3, 4]], [GE.keming, [1, 2, 3, 4]], [GE.fuxing, [1, 2, 3, 4]], [GE.magui, [1, 2, 3, 4]]].forEach(([c, at]) => { c.at = at; c.zheng = [2, 3]; });
+    Object.values(GE).forEach(cfg => {
+      const key = cfg.byHe ? h : cfg.grp ? G2[yg] : yg, t = cfg.tbl[key]; if (!t) return;
+      const poss = cfg.pos ? (cfg.multi ? cfg.pos[key] : [cfg.pos[key]]) : null;
+      cfg.at.forEach(i => {
+        const p = P5[i]; if (poss && !poss.includes(p.z)) return;
+        const st = t[p.gz]; if (!st) return;
+        let extra = '';
+        if (cfg.name === '天官贵') { const mf = '金火'.includes(yE); if (cfg.excl.includes(st) && !(mf && st === '空亡')) return; if (mf && st === '空亡') extra = `年命纳音${yNy}属${yE}，「金空则响、火空则明」，贵禄落旬空不作庸常论，反为贵`; }
+        else if (cfg.excl.includes(st)) return;
+        if (cfg.name === '马贵' && p.g === shi) extra = '马柱天干为年干食神，谓之名位马，亦入贵格';
+        if (cfg.w && cfg.w[i]) extra = (extra ? extra + '；' : '') + cfg.w[i];
+        const posTxt = poss ? poss.join('、') : '';
+        const why = cfg.posWhy(key).replace(/\{pos\}/g, posTxt) + `；${p.name}柱${p.gz}${poss ? `落在${p.z}位` : ''}，为「${st}」`;
+        const cong = !!cfg.zheng && !cfg.zheng.includes(i);
+        add(cfg.group, cfg.name, (cong ? '从格·' : '') + st, p.name, why + (extra ? `。${extra}` : '') + (cong ? `。从格：${p.name}非日、时正位，借用成格，力量减等` : ''), cfg.rule, cfg.quote, cfg.src, cfg.judge[st] || '', { cong, pos: [i] });
+      });
+    });
+    // —— 规则类 ——
+    const S8 = XB + '卷八·贵贱格例门';
+    const tyi = TIAN_YI[gi(yg)], luY = LU[gi(yg)], luR = LU[gi(P[2].g)];
+    const isXing = (a, b) => (XING[a] || []).includes(b), badZ = z => z === JIE_SHA[h] || z === WANG_SHEN[h] || z === yangRen(yg);
+    const PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+    const PN = ['年', '月', '日', '时'], congAdd = (group, name, at, why, rule, quote, src, judge, pos) => add(group, name, '从格', at, why + '。从格：同格而柱位不在正位，借用成格，力量减等', rule, quote, src, judge, { cong: true, pos });
+    // 主本相生：正位年、日；余柱对纳音相生为从格
+    { const cg = PAIRS.filter(([x, y]) => !(x === 0 && y === 2) && (SHENG[P[x].nyE] === P[y].nyE || SHENG[P[y].nyE] === P[x].nyE));
+      if (cg.length) congAdd('贵贱格例门', '主本相生', cg.map(([x, y]) => PN[x] + PN[y]).join('、'), cg.map(([x, y]) => `${PN[x]}柱${P[x].gz}纳音${P[x].nayin}与${PN[y]}柱${P[y].gz}纳音${P[y].nayin}相生`).join('；') + '；正位在年、日，此为借用', '年柱（主）与日柱（本）纳音相生为正；其余柱对纳音相生，同其象而异其位，为从格。', '年为主，日为本，此二位迎互生旺，往来有气。', S8, '人命值此，不问休囚生旺、贵、禄高下，定知平生不愁、不恼、不贫、不贱之人也。', [...new Set(cg.flat())]); }
+    // 君臣相济：正位日、时（时贵朝日）；余柱对以后柱之贵、禄朝前柱、两支相合者为从格
+    { const cg = PAIRS.filter(([x, y]) => !(x === 2 && y === 3)).filter(([x, y]) => (LIU_HE[P[x].z] === P[y].z || (heIdx(P[x].z) === heIdx(P[y].z) && P[x].z !== P[y].z)) && (TIAN_YI[gi(P[x].g)].includes(P[y].z) || P[y].z === LU[gi(P[x].g)]));
+      if (cg.length) congAdd('贵贱格例门', '君臣相济', cg.map(([x, y]) => PN[x] + PN[y]).join('、'), cg.map(([x, y]) => `${PN[x]}支${P[x].z}与${PN[y]}支${P[y].z}相合，${PN[y]}支为${PN[x]}干${P[x].g}之${TIAN_YI[gi(P[x].g)].includes(P[y].z) ? '贵人' : '禄神'}`).join('；') + '；正位在日、时，此为借用', '时为君、日为臣为正；其余柱对以后柱之贵、禄朝前柱而两支相合者，为从格。', '时，君也；日，臣也。君臣欲其相济。六合、三合多有成也，贵禄往来两相得也。', S8, '人命值此最益，仕宦有君上之眷，纵在尘俗之间，亦所为温雅，多朋友也。', [...new Set(cg.flat())]); }
+    // 儿孙同类：正位年、时；余柱对天干同类为从格
+    { const cg = PAIRS.filter(([x, y]) => !(x === 0 && y === 3) && P[x].g === P[y].g);
+      if (cg.length) congAdd('贵贱格例门', '儿孙同类', cg.map(([x, y]) => PN[x] + PN[y]).join('、'), cg.map(([x, y]) => `${PN[x]}干${P[x].g}与${PN[y]}干${P[y].g}同类`).join('；') + '；正位在年、时，此为借用', '年干与时柱天干同类为正；其余柱对天干同类者，为从格。', '谓如甲年见甲子时，乙年见乙丑时之类。', S8, '人命值此，有稍可取，贵也十常八九。纵五行驳杂，亦富人无疑矣。', [...new Set(cg.flat())]); }
+    // 主本相应：正位年、日；余柱对干支相同、时支不冲刑害者为从格
+    { const cg = PAIRS.filter(([x, y]) => !(x === 0 && y === 2) && P[x].gz === P[y].gz && CHONG(P[x].z) !== P[3].z && !isXing(P[x].z, P[3].z) && HAI[P[x].z] !== P[3].z);
+      if (cg.length) congAdd('贵贱格例门', '主本相应', cg.map(([x, y]) => PN[x] + PN[y]).join('、'), cg.map(([x, y]) => `${PN[x]}柱${P[x].gz}与${PN[y]}柱${P[y].gz}相同`).join('；') + `；时支${P[3].z}不冲、不刑、不害；正位在年、日，此为借用`, '年柱与日柱干支相同为正；其余柱对干支相同而时支不冲刑害者，为从格。', '谓如甲子年见甲子日，乙丑年见乙丑日之类。', S8, '人命值此，须用生时相扶，其贵不浅；若生时败坏，见之无益，则弃之。', [...new Set(cg.flat())]); }
+    P.forEach(p => {
+      if (p.z === JIANG[h]) add('官禄十贵门', '将星贵', '', p.name, `年支${yz}属${SAN_HE_NAME[h]}，将星在${JIANG[h]}，${p.name}支为${p.z}`, '将星为三合之中位：申子辰在子、亥卯未在卯、寅午戌在午、巳酉丑在酉；四柱遇之即入格，时上见之最有力。', '申子辰（子）亥卯未（卯）寅午戌（午）巳酉丑（酉）。此贵在时上见之，不问贵贱，皆有权，断非愚庸懦弱之人。', XB + '卷三·七曰将星贵', '大抵人命四柱遇此，主作事有权，为人果敢');
+      if (p.z === HUA[h]) add('官禄十贵门', '华盖贵', '', p.name, `年支${yz}属${SAN_HE_NAME[h]}，华盖在${HUA[h]}，${p.name}支为${p.z}`, '华盖为三合之库位：申子辰在辰、亥卯未在未、寅午戌在戌、巳酉丑在丑；四柱遇之即入格。', '申子辰（辰）亥卯未（未）寅午戌（戌）巳酉丑（丑）。大凡人命值此者，不问贵贱，胸襟无恶，平生少见官灾。', XB + '卷三·十曰华盖贵', '大抵人命值此，主为事温和，操修良善，横灾不入');
+    });
+    PAIRS.forEach(([a, b]) => {
+      const A = P[a], B = P[b], cong = !((a === 0 && b === 1) || (a === 2 && b === 3)), congZ = !(a === 2 && b === 3);
+      if (GAN[(gi(A.g) + 5) % 10] === B.g && HAI[A.z] !== B.z && !isXing(A.z, B.z) && !badZ(A.z) && !badZ(B.z)) {
+        const tg = z => tyi.includes(z) ? '合贵' : z === luY ? '合禄' : '', st = tg(A.z) || tg(B.z) || '相合';
+        add('官禄十贵门', '干合贵', ((cong ? '从格·' : '') + st), A.name + B.name, `${A.name}干${A.g}与${B.name}干${B.g}相合，两支${A.z}${B.z}不犯刑、杀、劫、害${st !== '相合' ? '，所值之支为' + (st === '合贵' ? '贵人' : '禄神') + '，' + st : ''}`, '天干五合：甲己、乙庚、丙辛、丁壬、戊癸；须年月相合或日时相合为上，且地支不与刑、杀、劫、害相合。值贵则合贵，值禄则合禄。', '大抵此合，须年月、日时合为上，但要支元值得好处。值贵则合贵，值禄则合禄，此为上遇也。', XB + '卷三·八曰干合贵', '若人命值之，则上位见喜，处众和顺，虽索昧平生之人，一见便如故旧', { cong, pos: [a, b] });
+      }
+      if (LIU_HE[A.z] === B.z && !isXing(A.z, B.z) && !badZ(A.z) && !badZ(B.z)) {
+        const tg = z => tyi.includes(z) ? '合贵' : z === MA[h] ? '合马' : z === luY ? '合禄' : ELEM_OF_ZHI[zi(z)] === KE[yGE] ? '合财' : '', st = tg(B.z) || tg(A.z) || '相合';
+        add('官禄十贵门', '支德贵', ((congZ ? '从格·' : '') + st), A.name + B.name, `${A.name}支${A.z}与${B.name}支${B.z}六合，不犯刑、劫、害${st !== '相合' ? '，所合在' + st.slice(1) + '之乡' : ''}`, '地支六合：子丑、寅亥、卯戌、辰酉、巳申、午未；须日时相合为上，年月相合次之，不可与刑杀、劫、害相合。合贵、合马则贵，合财、合禄则富。', '大抵人命值此合者，须是日时合为上，年月合则次之，但不可与刑杀、劫、害相合。合贵、合马则贵，合财、合禄则富。', XB + '卷三·九曰支德贵', '若四柱、五行、天元相应，上下有归', { cong: congZ, pos: [a, b] });
+      }
+    });
+    const YIN = { 金: '乙丑', 水: '壬辰', 木: '癸未', 火: '甲戌', 土: '丙辰' }, YG_ = { 金: '庚辛', 水: '壬癸', 木: '甲乙', 火: '丙丁', 土: '戊己' }, YZ_ = { 金: '申酉', 水: '亥子', 木: '寅卯', 火: '巳午', 土: '辰戌丑未' };
+    [1, 2, 3, 4].forEach(i => { const p = P5[i], cg = i !== 2 && i !== 3, e = Object.keys(YIN).find(k => YIN[k] === p.gz); if (!e) return; const ps = [];
+      if (YG_[e].includes(yg)) ps.push(['天印', `年干${yg}（天元）属${e}，为天印，主贵`]); if (YZ_[e].includes(yz)) ps.push(['寿印', `年支${yz}（人元）在${YZ_[e]}，为寿印，主寿`]); if (yE === e) ps.push(['财印', `年命纳音${yNy}属${e}（地元），为财印，主富`]); if (!ps.length) return;
+      add('印命奇马食库', '印贵', (cg ? '从格·' : '') + ps.map(x => x[0]).join('、'), p.name, (cg ? `从格：${p.name}非日、时正位，借用成格，力量减等。` : '') + `${p.name}柱${p.gz}为${e}正印；` + ps.map(x => x[1]).join('；'), '正印干支：金乙丑、水壬辰、木癸未、火甲戌、土丙辰；日柱、时柱值之，再看年命三元：天元（年干）得之为天印主贵，人元（年支）得之为寿印主寿，地元（纳音）得之为财印主富，三者得一即入格。', '大抵人命日时，值正印者。有天曰贵（干也），有人曰寿（支也），有地曰富（纳音也）。天元则主贵，人元则主寿，地元则主富。', XB + '卷五·五曰印贵', '日时值印有三元，天曰贵干人寿支，更有地元专主富', { cong: cg, pos: [i] }); });
+    const MY = { 甲: '辛巳', 乙: '庚寅', 丙: '癸巳', 丁: '壬寅', 戊: '乙亥', 己: '甲申', 庚: '丁巳', 辛: '丙申', 壬: '己亥', 癸: '戊申' }, MYX = { 乙: '冲', 丙: '虚', 己: '冲', 丁: '合' };
+    [1, 2, 3, 4].forEach(i => { const p = P5[i], cg = i !== 2 && i !== 3; if (p.gz !== MY[yg] || MYX[yg] === '冲' || MYX[yg] === '虚') return;
+      add('印命奇马食库', '命印贵', (cg ? '从格·' : '') + (MYX[yg] || ''), p.name, (cg ? `从格：${p.name}非日、时正位，借用成格，力量减等。` : '') + `年干${yg}，五方正印为${MY[yg]}；${p.name}柱正是${p.gz}`, '以年干取五方正印：甲辛巳、乙庚寅、丙癸巳、丁壬寅、戊乙亥、己甲申、庚丁巳、辛丙申、壬己亥、癸戊申；日柱、时柱值之即入格。乙庚寅、丙癸巳、己甲申原文自注冲、虚，不入格。', '甲人见辛巳，乙人见庚寅（冲），丙人见癸巳（虚），丁人见壬寅（合）……大抵人命，日时值之，四柱五行清秀，则大贵。', XB + '卷五·六曰命印贵', '日时值之，四柱五行清秀，则大贵', { cong: cg, pos: [i] }); });
+    const tri = (arr, okZ, label) => { for (let a = 0; a < 3; a++) for (let b = a + 1; b < 4; b++) for (let c = b + 1; c < 5; c++) if (P5[a].g === arr[0] && P5[b].g === arr[1] && P5[c].g === arr[2]) {
+      if (okZ && !P5.some(p => okZ.includes(p.z))) return;
+      add('印命奇马食库', '三奇贵', label, [a, b, c].map(i => P5[i].name).join('、'), `年月日时胎自上而下顺见${arr.join('')}${okZ ? `，支元见${okZ.join('')}应之` : ''}`, `天上三奇甲戊庚，支见申子辰、寅午戌为阳三奇；乙丙丁支见亥卯未、巳酉丑为阴三奇；辛壬癸为暗三奇。须从年月日时胎自上而下顺行，逆者、驳杂者弃之。`, '甲戊庚，支见申子辰、寅午戌，名曰阳三奇。须从年月时日胎，从上下，则是。或从下奇上，则弃之，驳杂亦弃之，盖贵顺不贵逆乱也。', XB + '卷五·七曰三奇贵', '三奇之法但欲五行清秀，支元应格，更得顺而不逆者，富贵十常八九'); return; } };
+    tri(['甲', '戊', '庚'], ['申', '子', '辰', '寅', '午', '戌'], '阳三奇'); tri(['乙', '丙', '丁'], ['亥', '卯', '未', '巳', '酉', '丑'], '阴三奇'); tri(['辛', '壬', '癸'], null, '暗三奇');
+    const shun = P5.slice(1).filter(p => p.g === shi).map(p => p.name), ni = P5.slice(1).filter(p => GAN[(gi(p.g) + 2) % 10] === yg).map(p => p.name);
+    if (shun.length) add('印命奇马食库', '食神贵', '顺食', shun.join('、'), `年干${yg}，食神为${shi}；${shun.join('、')}柱天干为${shi}，年食月、日、时、胎为顺${ni.length ? `；另有${ni.join('、')}柱反食年干，为逆食` : ''}`, '年干之食神见于月、日、时、胎为顺食，入格；若柱干反食年干为逆食，不贵逆。', '甲食丙，丙食戊，戊食庚，庚食壬，壬食甲；乙食丁，丁食己，己食辛，辛食癸，癸食乙。大概食神贵顺，而不贵逆。', XB + '卷五·九曰食神贵', '凡人命值食神，或一位，或两位，主形儿肥满，吃食大，为享福之人');
+    const ku = e => KU[e], keOfNy = Object.keys(KE).find(k => KE[k] === yE);
+    P.forEach(p => { if (p.z === ku(keOfNy)) return; const tg = []; if (p.z === ku(yGE)) tg.push('禄库（天元值之）'); if (p.z === ku(yE)) tg.push('财库（纳音见之）'); if (p.z === ku(KE[yGE]) || p.z === ku(KE[yE])) tg.push('财库（天元、纳音克处）'); if (!tg.length) return;
+      add('印命奇马食库', '库贵', tg.map(x => x.slice(0, 2)).join('、'), p.name, `${p.name}支${p.z}为${tg.map(x => x.slice(0, 2)).join('、')}：${tg.join('；')}`, '金库丑、火库戌、木库未、水土库辰。天元（年干五行）之库见于四柱为禄库；年命纳音之库为财库；年干、纳音所克五行之库亦为财库，主富。克年命纳音者之库为鬼库，不入格。', '库墓之法，天元值之曰禄库，纳音见之曰财库，天元纳音克处皆谓之财库，定主丰富之应也。', XB + '卷五·十曰库贵', '库墓之星主富贵，家资巨万不忧劳'); });
+    if (LU[gi(P[3].g)] === yz) add('禄马印绶门', '朝元禄', '', '时柱', `时干${P[3].g}禄在${LU[gi(P[3].g)]}，年支为${yz}，时禄朝元`, '用时柱之禄朝于年支：如寅生人见甲时，甲禄朝寅；巳生人见丙时，丙禄朝巳。', '此禄用时，禄朝之于年。如寅生人见甲时，甲禄朝寅。巳生人见丙时，丙禄朝巳，是也。大抵朝元禄法，宜带贵、带马，最难遇也。', XB + '卷四·三曰朝元禄', '大凡此二禄，皆可以特达');
+    { const cg = [1, 2].filter(i => LU[gi(P[i].g)] === yz); if (cg.length) congAdd('禄马印绶门', '朝元禄', cg.map(i => PN[i]).join('、'), cg.map(i => `${PN[i]}干${P[i].g}禄在${LU[gi(P[i].g)]}，朝于年支${yz}`).join('；') + '；正位在时，此为借用', '时柱之禄朝于年支为正；月、日柱之禄朝年者，为从格。', '此禄用时，禄朝之于年。', XB + '卷四·三曰朝元禄', '大凡此二禄，皆可以特达', cg); }
+    if (luR === P[3].z) add('贵贱格例门', '青云得路', '', '日时', `日干${P[2].g}禄在${luR}，时支为${P[3].z}，日禄朝时，君相与帝座有情`, '日干之禄落在时支：甲日丙寅时、乙日己卯时、丙日癸巳时、丁日丙午时、戊日丁巳时、己日庚午时、庚日甲申时、辛日丁酉时、壬日辛亥时、癸日壬子时。', '谓如甲日丙寅时、乙日己卯时、丙日癸巳时……人命值此，五行清秀则贵；五行驳杂，则大富矣。日禄朝于时，谓之君相、帝座有情，名曰青云得路。', S8, '五行清秀则贵，驳杂则大富');
+    { const cg = [0, 1].filter(i => P[i].z === luR); if (cg.length) congAdd('贵贱格例门', '青云得路', cg.map(i => PN[i]).join('、'), cg.map(i => `日干${P[2].g}禄在${luR}，${PN[i]}支${P[i].z}值之`).join('；') + '；正位在时，此为借用', '日干之禄在时支为正（禄注于时）；在年支、月支者，为从格。', '禄注于时，谓之青云得路。', S8, '五行清秀则贵，驳杂则大富', cg.concat([2])); }
+    const g5 = g => '木木火火土土金金水水'[gi(g)];
+    if (KE[yGE] === g5(P[1].g) && KE[yGE] === g5(P[2].g) && LU[gi(P[1].g)] === P[3].z && LU[gi(P[2].g)] === P[3].z && LU[gi(P[3].g)] === yz) add('禄马印绶门', '天雄贵禄', '', '年月日时', `年干${yg}为月干${P[1].g}、日干${P[2].g}之官；月、日之禄同注于时支${P[3].z}；时干${P[3].g}之禄又朝年支${yz}`, '年干于月干、日干为官，而月、日之禄又注于时，时禄又朝于年，是环其禄也。', '如年干于月日干为官，而月日禄又注于时，而时禄又朝于年，是环其禄也，更天德福星、天元官贵辅之，名曰天雄贵禄。', XB + '卷四·二曰天雄贵禄', '此贵不可与寻常之贵同论也');
+    const JJ = ['壬寅', '辛巳', '壬申', '辛亥'];
+    if (P[3].gz === JJ[h]) add('贵贱格例门', '马头带剑', '', '时柱', `年支${yz}属${SAN_HE_NAME[h]}，马在${MA[h]}；时柱${P[3].gz}，帝座值之`, '申子辰马在寅见壬寅，巳酉丑马在亥见辛亥，寅午戌马在申见壬申，亥卯未马在巳见辛巳；须是帝座（时柱）值之。', '此格须是帝座值之，人命得此，但随势立杂权、假权，斩斫自任之兆矣。', S8, '');
+    { const cg = [0, 1, 2].filter(i => P[i].gz === JJ[h]); if (cg.length) congAdd('贵贱格例门', '马头带剑', cg.map(i => PN[i] + '柱').join('、'), cg.map(i => `${PN[i]}柱${P[i].gz}`).join('、') + `，年支${yz}属${SAN_HE_NAME[h]}，马在${MA[h]}；正位在时（帝座），此为借用`, '驿马之位上带纳音克身之剑，须帝座（时柱）值之为正；在年、月、日者，为从格。', '此格须是帝座值之，人命得此，但随势立杂权、假权，斩斫自任之兆矣。', S8, '', cg); }
+    // —— 卷八格例门：结构类 ——
+    const all = f => P.every(f), yangZ = z => zi(z) % 2 === 0, st8 = (name, at, why, rule, quote, judge) => add('贵贱格例门', name, '', at, why, rule, quote, S8, judge || '');
+    if (all(p => p.g === yg)) st8('天元一字', '四柱', `四柱天干皆${yg}`, '四柱天干同一字，如甲年、甲月、甲日、甲时。', '人命四柱值此，不问贵贱，定知一品之贵。更得支元四字以称之，贵不可言也。');
+    if (all(p => p.z === yz)) st8('支辰一字', '四柱', `四柱地支皆${yz}`, '四柱地支同一字，如子年、子月、子日、子时。', '人命四柱五行值此，纯粹则大贵，驳杂则大富矣。');
+    const ds = [...new Set(zs)]; if (ds.length === 2 && LIU_HE[ds[0]] === ds[1] && zs.filter(z => z === ds[0]).length === 2) st8('合神一字', '四柱', `四支为${ds.join('')}各二，${ds[0]}${ds[1]}六合，两阴合两阳`, '四柱地支为六合的一对，且各占两位（如子年丑月、子日丑时，或子年子月丑日丑时），两阴合两阳。', '人命值此，要两阴合两阳，名曰合神。如此之格不问贵禄、杀局、生旺，定知其富贵，两端双羡。');
+    if (SHENG[yE] === P[2].nyE || SHENG[P[2].nyE] === yE) st8('主本相生', '年日', `年柱${P[0].gz}纳音${yNy}，日柱${P[2].gz}纳音${P[2].nayin}，${SHENG[yE] === P[2].nyE ? yE + '生' + P[2].nyE : P[2].nyE + '生' + yE}，主本相生`, '年柱（主）与日柱（本）纳音互相生旺，如甲子年金见乙酉日水。', '人命值此，不问休囚生旺、贵、禄高下，定知平生不愁、不恼、不贫、不贱之人也。');
+    if ((LIU_HE[P[2].z] === P[3].z || (heIdx(P[2].z) === heIdx(P[3].z) && P[2].z !== P[3].z)) && (tyi.includes(P[3].z) || P[3].z === luY || P[3].z === luR)) st8('君臣相济', '日时', `日支${P[2].z}与时支${P[3].z}相合，时支${P[3].z}为${tyi.includes(P[3].z) ? '贵人' : '禄神'}，时贵环于日`, '时为君、日为臣，日支与时支六合或三合，且时支为贵人、禄神朝于日，谓之臣佐辅于君。', '谓如甲子时，丑日是也。但以旺贵，朝之于日者是。人命值此最益，仕宦有君上之眷，纵在尘俗之间，亦所为温雅，多朋友也。');
+    if (P[3].g === yg) st8('儿孙同类', '年时', `年干${yg}，时干${P[3].g}，与时柱同干`, '年干与时柱天干同类，如甲年见甲子时，乙年见乙丑时。', '人命值此，有稍可取，贵也十常八九。纵五行驳杂，亦富人无疑矣。');
+    if (P[0].gz === P[2].gz && CHONG(yz) !== P[3].z && !isXing(yz, P[3].z) && HAI[yz] !== P[3].z) st8('主本相应', '年日时', `年柱${P[0].gz}与日柱${P[2].gz}相同；时支${P[3].z}不冲、不刑、不害年支`, '年柱与日柱干支相同，如甲子年见甲子日；须生时相副（时支不冲刑害年支），生时败坏则弃之。', '人命值此，须用生时相扶，其贵不浅；若生时败坏，见之无益，则弃之。');
+    if (all(p => YANG(p.g) && yangZ(p.z))) st8('纯阳不杂', '四柱', '四柱干支皆属阳', '年、月、日、时四柱不杂阴位。', '人命四柱值此，不问科名、文馆，须知执卷之贵。若五行驳杂，全无所取，亦富人也。');
+    if (all(p => !YANG(p.g) && !yangZ(p.z))) st8('纯阴不杂', '四柱', '四柱干支皆属阴', '年、月、日、时四柱不杂阳位。', '人命值此，五行稍有所取，更得杀在生乡，武贵者十常八九。纵五行全无所取，不失一富。');
+    [['四孟格', '寅巳申亥'], ['四仲格', '子午卯酉'], ['四季格', '辰戌丑未']].forEach(([n, s]) => { if ([...s].every(z => zs.includes(z))) st8(n, '四柱', `四柱地支${[...s].map(z => zs.indexOf(z) >= 0 ? z : '').join('')}全`, `四柱见${[...s].join('、')}全。`, '四者全曰成格，不为冲，不为刑。五行清秀则贵，五行驳杂则富。'); });
+    if (all(p => '甲丙庚壬'.includes(p.g) && '申子辰寅午戌'.includes(p.z))) st8('纯阳属', '四柱', '四柱阳干（甲丙庚壬）皆配阳支（申子辰寅午戌）', '甲、庚、丙、壬干，见申、子、辰、寅、午、戌支。', '人命值之，不问五行兴旺、带杀，皆为享福、富贵之人。甲庚丙壬四杀没，兴利而不兴害。');
+    if (all(p => '乙丁辛癸'.includes(p.g) && '亥卯未巳酉丑'.includes(p.z))) st8('纯阴属', '四柱', '四柱阴干（乙丁辛癸）皆配阴支（亥卯未巳酉丑）', '乙、丁、辛、癸干，见亥、卯、未、巳、酉、丑支。', '人命值之，不问五行兴旺、带杀，皆享福富贵人。乙丁辛癸六神藏，兴利而不兴害。');
+    P.forEach(p => { if (p.g === gui && (LIU_HE[p.z] === TIAN_FU[gi(yg)] || p.z === luY)) st8('化鬼为官', p.name, `年干${yg}以${GUAN(yg)}为官、${gui}为鬼；${p.name}柱${p.gz}，${p.z === luY ? p.z + '居年干禄位' : p.z + '合官禄之位' + TIAN_FU[gi(yg)]}，天元有据，鬼化为官`, `年干之鬼（七杀）见于柱，其支合于官禄之位，或居年干禄位，则鬼化为官。如甲用辛为官、庚为鬼，庚辰（辰合酉）、庚寅（寅居甲禄）。`, '谓如甲用辛为官、庚为鬼，庚辰、庚寅是也。辛禄在酉，辰则合于官禄，寅居甲禄之位，所以天元有据，则鬼化为官矣。遇鬼化为官，则富贵之命。'); });
+    if (SAN_HE[h].every(z => zs.includes(z))) {
+      const SG = [{ 甲乙: '比', 丙丁: '鬼', 戊己: '财', 庚辛: '比', 壬癸: '本家' }, { 甲乙: '本家', 丙丁: '比', 戊己: '鬼', 庚辛: '财', 壬癸: '比' }, { 甲乙: '比', 丙丁: '本家', 戊己: '比', 庚辛: '鬼', 壬癸: '财' }, { 甲乙: '鬼', 丙丁: '财', 戊己: '比', 庚辛: '本家', 壬癸: '比' }][h][G2[yg]];
+      const SY = [{ 金: '比', 火: '鬼', 木: '比', 土: '财', 水: '本家' }, { 火: '比', 土: '鬼', 金: '财', 水: '比', 木: '本家' }, { 金: '鬼', 木: '比', 水: '财', 土: '比', 火: '本家' }, { 木: '鬼', 水: '比', 火: '财', 土: '比', 金: '本家' }][h][yE];
+      if ('本家财'.includes(SG) || '本家财'.includes(SY)) st8('属数', '四柱', `年支${yz}属${SAN_HE_NAME[h].slice(0, 1)}局，四柱${SAN_HE[h].join('')}全而为局；天元局（年干${yg}）得之为${SG}，纳音局（年命${yNy}）得之为${SY}`, '年支三合之局须四柱足而成局：以年干论为天元局，以年命纳音论为纳音局。值本家可以贵，值财多富；值比平常，值鬼贫贱，皆不入格。四柱若有五福则用天元局，不值五福则用纳音局。', '值本家，天元、纳音皆可以贵也。值财，多富。值比，则平常。值鬼局，最贫贱。此位不足则不成局，但以足乃为局耳。');
+    }
+    // —— 《兰台妙选》上篇（取自《三命法学习手册》表09-1、表09-2）——
+    const LT = '《兰台妙选》上篇；《三命法学习手册》表09-1', lt = (name, at, why, rule, cong, pos) => add('兰台妙选贵格', name, cong ? '从格' : '', at, why + (cong ? '。从格：同格而柱位不在正位，借用成格，力量减等' : ''), rule, '入格者佩印乘轩，及时者名登显位。入格者仍须得时：骨架对了而生不逢时，只是虚名。', LT, '', { cong, pos });
+    if ('甲子乙丑'.includes(P[0].gz)) P.slice(1).forEach(p => { if (p.gz === '己未') lt('蚌珠照月', p.name + (p.i === 3 ? '（得正）' : '（借用）'), `年柱${P[0].gz}为蚌蛤，${p.name}柱己未为月宫${p.i === 3 ? '，得己未时为正' : ''}`, '以甲子、乙丑（蚌蛤）为准，柱中见己未（月宫）；得己未时为正，反之可借用。', p.i !== 3, [0, p.i]); });
+    if ('庚午甲午'.includes(P[0].gz) && P[3].z === '巳') lt('金马嘶风', '时柱', `年柱${P[0].gz}为金马，时支巳为巽风${P[3].gz === '辛巳' ? '，辛巳最妙' : ''}`, '以庚午、甲午（金马）为准，见巳时（巽风）；辛巳最妙，其余福轻。', false, [0, 3]);
+    // 兰台诸格的借用：正例以年命起，亦可引用日柱（《兰台妙选》「反之可借用」；手册表14-4）
+    if ('庚午甲午'.includes(P[2].gz) && P[3].z === '巳') lt('金马嘶风', '日柱→时柱', `日柱${P[2].gz}为金马（借日柱为年命），时支巳为巽风；正例以年命起，此为借用`, '以庚午、甲午（金马）为准，见巳时（巽风）；辛巳最妙，其余福轻。', true, [2, 3]);
+    if (P[2].gz === '壬辰') P.filter((p, k) => k !== 2).forEach(p => { if (p.gz === '癸亥') lt('龙跃天门', '日柱→' + p.name, `日柱壬辰为龙（借日柱为年命），${p.name}柱癸亥为天门；此为借用`, '以壬辰（龙）为准，柱中得癸亥（天门）；龙与天门都要得正。', true, [2, p.i]); });
+    if ('壬申癸酉'.includes(P[2].gz)) P.filter((p, k) => k !== 2).forEach(p => { if (p.z === '丑') lt('剑气冲牛斗', '日柱→' + p.name, `日柱${P[2].gz}为宝剑（借日柱为年命），${p.name}支丑为斗牛之宫；此为借用`, '以壬申、癸酉（宝剑）为准，柱中得丑（斗牛之宫）；乙丑为正，癸丑为剑匣。', true, [2, p.i]); });
+    if ('庚寅辛卯'.includes(P[2].gz) && '亥子丑'.includes(P[1].z)) lt('苍松冬秀', '日柱·月令', `日柱${P[2].gz}为松柏（借日柱为年命），生于${P[1].z}月冬令；此为借用`, '以庚寅、辛卯（松柏）为准，生于亥、子、丑月，一路冬令；愈寒愈见劲节。', true, [1, 2]);
+    if (P[2].gz === '己未' && '申酉戌'.includes(P[1].z)) lt('丹桂秋香', '日柱·月令', `日柱己未为月（借日柱为年命），生于${P[1].z}月秋令；此为借用`, '以己未为准，须生于申、酉、戌月，他时不芬芳。', true, [1, 2]);
+    if (P[0].gz === '壬辰') P.slice(1).forEach(p => { if (p.gz === '癸亥') lt('龙跃天门', p.name, `年柱壬辰为龙，${p.name}柱癸亥为天门`, '以壬辰（龙）为准，柱中得癸亥（天门）；龙与天门都要得正。'); });
+    if ('壬申癸酉'.includes(P[0].gz)) P.slice(1).forEach(p => { if (p.z === '丑') lt('剑气冲牛斗', p.name, `年柱${P[0].gz}为宝剑，${p.name}支丑为斗牛之宫${p.gz === '乙丑' ? '，乙丑为正' : p.gz === '癸丑' ? '，癸丑为剑匣' : ''}`, '以壬申、癸酉（宝剑）为准，柱中得丑（斗牛之宫）；乙丑为正，癸丑为剑匣。'); });
+    if ('庚寅辛卯'.includes(P[0].gz) && '亥子丑'.includes(P[1].z)) lt('苍松冬秀', '月令', `年柱${P[0].gz}为松柏，生于${P[1].z}月，一路冬令`, '以庚寅、辛卯（松柏）为准，生于亥、子、丑月，一路冬令；愈寒愈见劲节。');
+    if (P[0].gz === '己未' && '申酉戌'.includes(P[1].z)) lt('丹桂秋香', '月令', `年柱己未为月（丹桂），生于${P[1].z}月秋令`, '以己未为准，须生于申、酉、戌月，他时不芬芳。');
+    { const F = Object.keys(SHENG).find(k => SHENG[k] === yE), cs = zOf(ELEM_START[yE] + 10), cs0 = zOf(ELEM_START[yE]); P.concat([{ ...ty(r.taiYuan), name: '胎元', i: 4 }]).forEach(p => { if (p.nyE === F && (p.z === cs0 || p.z === cs)) lt('子归母腹', p.name, `年命纳音${yNy}属${yE}，生${yE}者为${F}；${p.name}柱${p.gz}纳音属${F}，地支${p.z}为${yE}之${p.z === cs0 ? '长生' : '胎'}宫`, '以本命纳音为准，生我者所在的胎宫或长生宫：如金在卯得己卯（土），木在亥得癸亥（水）。'); }); }
+    if (P[0].nyE === '水' && P[3].nyE === '水' && P[1].nyE === '木' && P[2].nyE === '木') lt('水绕花堤', '四柱', '年、时纳音属水在外，月、日纳音属木在内', '以四柱纳音为准：两木在内（月、日），两水在外（年、时）；木不炎，水不荡。');
+    if (P.every(p => xunKong(p.idx) === xunKong(P[0].idx))) add('兰台妙选贵格', '一旬中睦集和气', '', '四柱', `年月日时同在${JIAZI[Math.floor(P[0].idx / 10) * 10]}旬`, '年月日时四柱同在一旬。', '年月日时，共出一旬者是也。又为一旬包裹唤天格。四柱同旬而必贵，当辨吉凶。', '《兰台妙选》上篇；《三命统宗应天歌》卷二；《三命法学习手册》表09-2', '');
+    // —— 《应天歌》（三命统宗应天歌卷一至卷三）：以纳音自生、长生、贵人禄马取格 ——
+    const YT = '《三命统宗应天歌》', tyOf = g => TIAN_YI[gi(g)], luOf = g => LU[gi(g)], maY = MA[h], eOf = z => ELEM_OF_ZHI[zi(z)];
+    const ZI_SHENG = { 甲申: '水', 己亥: '木', 丙寅: '火', 辛巳: '金' };            // 纳音自坐长生之四柱
+    const dG = P[2].g, dZ = P[2].z, hG = P[3].g, hZ = P[3].z;
+    { const back = [P[2], P[3]].filter(p => tyOf(p.g).includes(yz)); if (tyOf(yg).includes(hZ) && back.length)
+      add('应天歌格局', '罗纹贵人', '', '年时', `年干${yg}之天乙贵人在${tyOf(yg).join('、')}，时支${hZ}值之；${back.map(p => p.name + '干' + p.g).join('、')}之天乙贵人在${back.map(p => tyOf(p.g).join('')).join('')}，朝于年支${yz}`, '年干之天乙贵人落于时支，而日干或时干之天乙贵人又落于年支：年与时互换见贵人，谓之罗纹。', '且言天乙之星，乃是文昌之曜。（凡天乙贵人乃天上之文昌星也，要年与时上互换见之则吉，亦宜自生自旺有气为佳。）', YT + '卷一、卷二', '罗文贵人者，年之贵人在时，时日之贵人又朝年者也，命逢则主为天子之股肱'); }
+    P.forEach((p, i) => { if (!ZI_SHENG[p.gz]) return;
+      const has = []; if (tyOf(yg).includes(p.z)) has.push('天乙贵人'); if (luOf(yg) === p.z) has.push('禄'); if (maY === p.z) has.push('驿马'); if (!has.length) return;
+      const sha = [[JIE_SHA[h], '劫杀'], [WANG_SHEN[h], '亡神']].filter(x => x[0] === p.z).map(x => x[1]), nm = sha.length ? '变杀为权' : '自生带贵';
+      add('应天歌格局', nm, '', p.name, `${p.name}柱${p.gz}，纳音${p.nayin}自坐长生；${p.z}为年干${yg}之${has.join('、')}${sha.length ? `，又是年支${yz}之${sha.join('、')}，杀遇禄贵长生，反变为权` : ''}`, '四柱遇甲申、己亥、丙寅、辛巳四自生之柱（纳音自坐长生），其支又带年干之天乙贵人、禄或驿马者入格（日时为上）；若同时带亡神、劫杀，则反变为权。', '自生带贵，步玉登金；变杀为权，纤朱曳紫。（日时有甲申、己亥、丙寅、辛巳之自生却带天乙贵人禄马，虽有亡劫反变为权。）', YT + '卷一', '人命都来字八个，亡神劫杀皆为祸；若逢禄贵及长生，变杀为权声誉播'); });
+    if (ZI_SHENG[P[2].gz] && ZI_SHENG[P[3].gz] && elemCs(P[0].nyE, P[0].z) === '长生' && elemCs(P[1].nyE, P[1].z) === '长生')
+      add('应天歌格局', '生处聚生', '', '四柱', `日柱${P[2].gz}、时柱${P[3].gz}纳音自坐长生；年柱${P[0].gz}纳音${P[0].nayin}长生在${P[0].z}，月柱${P[1].gz}纳音${P[1].nayin}长生在${P[1].z}`, '日时两柱为纳音自生之柱（甲申、己亥、丙寅、辛巳），年、月两柱纳音又各长生于其支。', '生处聚生，五马诸侯之贵。（日时自遇，更年月纳音又长生于其上谓之。生处聚生必主声价一方，持外阃威权。）', YT + '卷一', '声价一方，持外阃威权，千里拥朱幡');
+    { const es = P.map(p => p.nyE), one = es.every(e => e === es[0]);
+      if (one) add('应天歌格局', '五行一字', '', '四柱', `四柱纳音${P.map(p => p.nayin).join('、')}皆属${es[0]}`, '四柱纳音同属一行，如癸未、辛酉、癸未、辛酉，胎得壬子，五行皆木；纯粹则吉，驳杂者无用。', '五行一字以皆然，须明次序。（如癸未辛酉癸未辛酉，胎得壬子，五行皆木。纯粹则吉，驳杂者无用。）', YT + '卷二', '五行一字喜相连，纯粹支干福寿全');
+      if (one) { const sp = P.find(p => elemCs(es[0], p.z) === '长生'); if (sp) { const di = P.indexOf(sp) === 3;
+        add('应天歌格局', di ? '聚生帝座' : '四柱聚生', '', sp.name, `四柱纳音皆属${es[0]}，${sp.name}支${sp.z}为${es[0]}之长生，四柱纳音聚生于此`, '四柱纳音同属一行，而聚于该行长生之支；长生在时柱（帝座）者为聚生帝座。', di ? '乙酉见甲申，李班位华文待制。（四柱见三位亡神天乙贵，三水皆生于甲申，主官居阁职，禄给天厨。）' : '壬寅见辛巳，杨恢为太史中大夫。（命中二位亡神贵人皆自生于辛巳，为官清显岂偶然哉。）', YT + '卷一', di ? '杀神和主两长生，富贵荣华福禄亨' : '揫敛精神格局明，四柱聚生诚罕得'); } } }
+    [2, 3].forEach(i => { const p = P[i], lm = []; if (luOf(yg) === p.z) lm.push('禄'); if (maY === p.z) lm.push('马'); if (!lm.length) return;
+      const o = [2, 3].filter(j => tyOf(yg).includes(P[j].z)); if (!o.length) return;
+      add('应天歌格局', '龙化鹏膊', '', '日时', `${p.name}支${p.z}为年干${yg}之${lm.join('')}，${o.map(j => P[j].name + '支' + P[j].z).join('、')}为天乙贵人，禄马与贵人并在日时`, '年干之禄、驿马与天乙贵人同见于日、时两柱。', '龙化鹏膊，禄逢贵显。（禄马逢贵人兼在日时之位，人命逢之则主其人河汉文章、虹霓志气。）', YT + '卷二', '贵人禄马事非虚，日上须兼帝座居'); });
+    P.slice(1).forEach(p => { const c = elemCs(yE, p.z); if ((c !== '死' && c !== '绝') || SHENG[p.nyE] !== yE) return;
+      add('应天歌格局', c === '死' ? '死中得母' : '绝处逢生', '', p.name, `年命纳音${yNy}属${yE}，于${p.name}支${p.z}为「${c}」；${p.name}柱${p.gz}纳音${p.nayin}生${yE}，死绝之中有母气来生`, '年命纳音在月、日或时支为死、绝之地，而该柱纳音正生年命纳音：死于支而得生者曰死中得母，绝于支而得生者曰绝处逢生。', '死中得母，绝处逢生，蛟龙变化于渊中，凤凰飞翔于天上。（如金人见戊寅为绝处逢生，见庚子为死中得母。）', YT + '卷三', '死中得母绝逢生，富贵荣华别样新'); });
+    if (['子', '午', '卯', '酉'].every(z => zs.includes(z))) add('应天歌格局', '地纪四极', '', '四柱', `地支子午卯酉全备；四干${gs.join('')}${gs.every(g => '甲庚丙壬'.includes(g)) ? '纯阳' : '（卯酉只配阴干，四极全备时干神不可能全阳）'}`, '地支子午卯酉为四极；天干更遇纯阳（甲庚丙壬）。卯酉为阴支只配阴干，故四极全备时天干必不能纯阳，此格以四极全备为准。', '地纪如全四极，天干更遇纯阳。', YT + '卷二', '年月日时分战降，命宫全带喜风光');
+    // —— 《三命通会》卷六：以日、时取的诸格 ——
+    const TS = '《三命通会》卷六', t6 = (name, status, at, why, rule, quote, judge) => add('三命通会格局', name, status, at, why, rule, quote, TS, judge || '');
+    const ziHas = z => zs.includes(z), cnt = z => zs.filter(x => x === z).length, otherG = [P[0], P[1], P[3]].map(p => p.g);
+    const hurt = z => P.some(q => q.z !== z && (CHONG(q.z) === z || isXing(q.z, z) || HAI[q.z] === z || PO[q.z] === z));
+    const voidZ = z => P.some(q => q.z !== z && q.kong.includes(z));
+    const clean = z => !hurt(z) && !voidZ(z), noGan = str => !otherG.some(g => str.includes(g));
+    const sit = ['丁酉', '丁亥', '癸巳', '癸卯'].includes(P[2].gz);
+    if (sit && clean(dZ)) t6('日贵', '', '日柱', `日柱${P[2].gz}，日干自坐天乙贵人；日支${dZ}不逢刑冲破害，不落旬空`, '日干自坐天乙贵人，只有丁酉、丁亥、癸巳、癸卯四日；大忌刑冲破害空亡。', '日贵者，自坐天乙是也。此格只有四日：丁酉、丁亥、癸巳、癸卯，主为人纯粹，有仁德，有姿色，不傲物气高。', '日德日贵主慈祥，财官印遇福荣昌');
+    if (['甲寅', '丙辰', '戊辰', '庚辰', '壬戌'].includes(P[2].gz) && clean(dZ)) t6('日德', '', '日柱', `日柱${P[2].gz}为五阳干日德之日；日支${dZ}不逢刑冲破害，不落旬空`, '此格止有五日：甲寅、丙辰、戊辰、庚辰、壬戌；忌刑冲破害、空亡、魁罡会合加临。', '若合日德，主为人性格慈善，体貌魁梧，有怜贫敬老之心，无毒害克剥之意，逢凶有救，遇难有解。', '日德心善多稳厚，而作事慈祥');
+    if (['庚辰', '壬辰', '戊戌', '庚戌'].includes(P[2].gz) && !hurt(dZ) && !otherG.some(g => KE[g5(dG)] === g5(g) || KE[g5(g)] === g5(dG))) t6('魁罡', '', '日柱', `日柱${P[2].gz}为魁罡四日之一；日支${dZ}不逢刑冲破害，年月时干不见${g5(dG)}之财官`, '此格有四日：庚辰、壬辰、戊戌、庚戌；不见财官刑煞并，身行旺地则贵。', '此格有四日：庚辰、壬辰、戊戌、庚戌。辰为天罡，戌为河魁，乃阴阳绝灭之地，故名。', '魁罡聚众，发福非常，主为人性格聪明，文章振发，临事果断');
+    if (dG === hG) { const dd = (zi(hZ) - zi(dZ) + 12) % 12; if (dd === 2 || dd === 10) { const M = zOf((zi(dZ) + (dd === 2 ? 1 : 11)) % 12), guanG = GUAN(dG);
+      const kind = M === luOf(dG) ? '拱禄' : TIAN_YI[gi(dG)].includes(M) ? '拱贵（天乙）' : M === luOf(guanG) ? `拱贵（${guanG}官之禄）` : '';
+      if (kind && !ziHas(M) && !hurt(dZ) && !hurt(hZ))
+        t6('拱禄拱贵', kind, '日时', `日时同为${dG}干，${dZ}${hZ}两支虚拱${M}；原局不见${M}（不填实），日时支不逢刑冲破害`, '凡拱格须日时同干，两支虚夹禄位或贵位（日干之禄、天乙贵人、正官之禄）；大忌填实，忌刑冲破害、羊刃七煞伤了日时。原文又云怕空亡（拱字落旬空），然原书所举癸亥拱子、甲申拱酉诸例拱字皆落旬空，此处不以空亡为破。', '拱禄拱贵，填实则凶。拱，向也，夹也。禄是临官之禄，贵是官星之贵，或指天乙贵人。', '拱禄拱贵，纯粹者王侯之伦'); } }
+    { const L = luOf(dG), C = CHONG(L); if (!ziHas(L) && cnt(C) >= 2 && !otherG.includes(GUI(dG))) t6('冲禄', '', '四柱', `日干${dG}之禄在${L}，原局不见；${C}字${cnt(C)}见，并冲${L}为禄`, '日干之禄不在柱中，而冲禄之支并见于柱（两字以上并冲），虚冲起禄；大忌克日干之干透出，填实禄位则不贵。', '此格如庚禄申，柱中无申，得庚寅日，年月时再有寅字，并冲申为庚之禄。', '并冲为禄，贵'); }
+    if (dG === '辛' && hG === '戊' && hZ === '子' && cnt('子') === 1 && !ziHas('午') && !ziHas('丑') && ![P[1].g, P[3].g].some(g => '丙丁'.includes(g)) && !ziHas('巳') && !ziHas('午')) t6('六阴朝阳', '', '日时', `辛日戊子时；子字只见一位，原局无午冲、丑绊，月时不透丙丁，不见巳午`, '六辛日时逢戊子；子只宜一位，怕午冲丑绊、丙巳填实。', '六辛日，时逢戊子，嫌午位，运喜西方。', '辛逢戊子号朝阳，运喜西方禄位昌');
+    if (dG === '乙' && hG === '丙' && hZ === '子' && !ziHas('午') && !ziHas('申') && !ziHas('酉') && !ziHas('丑') && ![P[1].g, P[3].g].some(g => g === '庚' || (g === '辛' && !otherG.includes('丙'))) && !(cnt('子') === 1 && ziHas('卯'))) t6('六乙鼠贵', '', '日时', `乙日丙子时；原局无午冲、无卯刑（一子），不逢申酉丑，月时不透庚，透辛而有丙合去`, '阴木独遇子时：六乙日丙子时；忌午冲子、卯刑子，忌申酉庚辛（官煞显露）、丑绊子。', '阴木独遇子时，为六乙鼠贵之地。', '乙日生人得子时，名为鼠贵最为奇');
+    if (dG === '壬' && hG === '甲' && hZ === '寅' && !ziHas('亥') && !ziHas('午') && !ziHas('申') && !otherG.includes('庚')) t6('六壬趋艮', '', '日时', `壬日甲寅时，合出亥中壬禄（暗禄）；原局无亥填实，无午合、申冲，不透庚`, '六壬日见甲寅时，合出亥中壬禄，即暗禄格；忌亥字填实，怕午合申冲，忌庚伤甲。', '此格乃六壬日见甲寅时，合出亥中壬禄，即暗禄格。经云：明禄不如暗禄是也。', '六壬趋艮，智足多仁');
+    if (dG === '甲' && hZ === '亥' && !ziHas('寅') && !ziHas('巳') && !ziHas('卯')) t6('六甲趋乾', '', '日时', `甲日亥时，亥为天门，合出寅中本禄；原局无寅填实，无巳刑冲，无卯合亥`, '六甲日见亥时；亥能合出寅中本禄。忌寅字填实，巳字刑冲；柱有卯合亥则不能合寅。', '此格乃六甲日见亥。亥，天门之位，北极之垣，甲木赖之长生。又亥能合出寅中本禄，与趋艮同。', '六甲趋干，主仁慈刚介心平');
+    if (P[2].gz === '壬辰' && (cnt('辰') >= 2 || ziHas('寅')) && noGan('己戊乙丁')) t6('壬骑龙背', cnt('辰') >= 2 && ziHas('寅') ? '辰寅俱有' : cnt('辰') >= 2 ? '辰多' : '寅多', '日柱', `壬辰日，柱中辰字${cnt('辰')}见、寅字${cnt('寅')}见；年月时不透己官、戊煞、乙伤、丁合`, '壬日坐辰为壬骑龙背；柱中须辰多方能冲起戌中财官，再得一寅字合住财官为妙；不宜财官显露。', '阳水叠逢辰位，是壬骑龙背之乡。', '柱中俱有寅辰字，富贵双全在庙堂');
+    if (P[2].gz === '甲子' && P[3].gz === '甲子' && !ziHas('午') && !ziHas('丑') && ![P[1].g, P[3].g].some(g => '庚辛丙'.includes(g)) && !ziHas('申') && !ziHas('酉') && !ziHas('巳')) t6('子遥巳禄', '', '日时', `甲子日再遇甲子时，二子遥合巳中戊土；原局无午冲子、丑绊子，不透庚辛丙，不逢申酉巳`, '甲子日再遇子时；畏庚辛申酉丑午。', '甲子日再遇子时，畏庚辛申酉丑午，此格以甲子日甲子时。', '甲子日逢甲子时，遥合官禄贵无疑');
+    if (['辛丑', '癸丑'].includes(P[2].gz) && cnt('丑') >= 2 && !ziHas('子') && !ziHas('未') && !ziHas('巳') && !ziHas('午') && noGan(dG === '辛' ? '丙丁' : '戊己')) t6('丑遥巳禄', '', '日柱', `${P[2].gz}日，丑字${cnt('丑')}见，遥合巳中官星；原局无子绊、未冲，不见巳字填实`, '辛、癸日多逢丑地，不喜官星；忌见子绊未冲，巳字填实。', '辛、癸日多逢丑地，不喜官星，岁时逢子巳二宫，虚名虚利。', '辛癸日合禄，平生富有余');
+    if (['辛', '癸'].includes(dG) && ziHas('丑') && ziHas('寅') && !ziHas('申') && !ziHas('巳')) t6('虎午奔巳', ziHas('酉') ? '酉字合贵' : '', '日柱', `${dG}日，柱中丑、寅俱见，寅刑、丑合出巳中丙戊为官星${ziHas('酉') ? '，更得酉字合贵' : ''}`, '辛癸日见丑寅，取寅刑、丑合，刑合出巳中丙戊为辛癸官星；更得一酉字合贵为妙；柱见申巳即不入格。', '此格乃辛癸日见丑寅，取寅刑、丑合，刑合出巳中丙戊为辛癸官星。', '寅刑丑合巳中禄，此是功名福贵基');
+    if (['辛未', '癸未'].includes(P[2].gz) && cnt('未') >= 2 && !ziHas('巳')) t6('羊击猪蛇', ziHas('酉') ? '酉字合住贵气' : ziHas('丑') ? '丑字合住贵气' : '', '日柱', `${P[2].gz}日，未字${cnt('未')}见，合起亥字冲出巳中丙戊为官星${ziHas('酉') ? '，柱有酉字合住贵气' : ziHas('丑') ? '，柱有丑字合住贵气' : ''}`, '辛未、癸未二日，以二三未字合起亥字，冲出巳中丙戊为辛癸之官；柱有酉丑一字合住贵气为妙，怕填实冲刑。', '此格乃辛未、癸未二日，以二三未字合起亥字，冲出巳中丙戊为辛癸之官。', '羊击猪蛇格最强，日逢辛癸未相当');
+    { const cz = cnt('子'), cw = cnt('午'), st = cz === 2 && cw === 2 ? '两子两午' : cw >= 2 && cz === 1 ? '两午包一子' : cz >= 2 && cw === 1 ? '两子包一午' : '';
+      if (st) t6('子午双包', st, '四柱', `子为帝座，午为端门；四柱子${cz}见、午${cw}见`, '子为帝座，午为端门：或两子两午，或两午包一子，或两子包一午。', '子为帝座，午为端门，帝王所居之位，人命或两子两午，或两午包一子，或两子包一午，有水火既济之道。', '遇者主贵'); }
+    [[0, 2], [2, 3], [0, 3]].forEach(([a, b]) => { const A = P[a], B = P[b]; if (luOf(A.g) === B.z && luOf(B.g) === A.z) t6('禄元互换', '互换禄', A.name + B.name, `${A.name}干${A.g}之禄在${B.z}（${B.name}支），${B.name}干${B.g}之禄在${A.z}（${A.name}支），互换其禄`, '古法论禄元互换，取临官之禄：两柱互换禄位，如戊午见丁巳；若日禄归时、时禄归日，亦谓之互换禄，俱主贵。', '古法论禄元互换，如戊午见丁巳之例，是取临官之禄。', '若日禄归时，时禄归日，谓之互换禄……俱主大贵享福'); });
+    P.forEach((q, i) => { if (i === 2 || elemCs(g5(dG), q.z) !== '绝' || SHENG[q.nyE] !== g5(dG)) return; t6('还魂借气', '', q.name, `日干${dG}属${g5(dG)}，绝于${q.z}；${q.name}柱${q.gz}纳音${q.nayin}生${g5(dG)}，绝处有救递相还`, '五行自死绝而有救递相还者，如木绝在申而遇甲申，金绝在寅而遇戊寅之类；最吉，有福神次之。', '五行自死绝而有救递相还者。如木绝在申，而遇甲申；金绝在寅，而遇戊寅之类。最吉。', '最吉，有福神次之'); });
+    if (['甲寅', '乙卯', '庚申', '辛酉'].includes(P[2].gz)) t6('八专禄旺', '', '日柱', `日柱${P[2].gz}，干与支同，自专禄旺`, '六十甲子中干支同类者，内甲寅、乙卯、庚申、辛酉四日自专禄旺为正。', '八专日……独此干支同类，内甲寅、乙卯、庚申、辛酉四日自专禄旺为正。', '主为人聪明有寿，平生少病');
+    const ju = (name, arr, ok, why) => arr.every(ziHas) && ok ? t6(name, arr.join('') + '局', '日柱', `日干${dG}，四柱${arr.join('')}全；${why}`, ...({ 曲直: ['甲乙日得亥卯未局，柱中须有亥字带印为入格；又曰甲乙生人寅卯辰，亦名仁寿，嫌申酉。', '甲乙日得亥卯未局，柱中须有亥字带印为入格。又曰：甲乙生人寅卯辰，又名仁寿两堪评。', '局全曲直须荣贵'], 炎上: ['丙丁日遇寅午戌局，柱中须有寅字带印为入格；忌亥水相济不及、辰丑戊己晦火。', '丙丁日遇寅午戌局，柱中须有寅字带印为入格，无寅止是九流近贵之命。', '火炎上格从此出'], 从革: ['庚辛日见巳酉丑局，须带丙丁巳午一二位方成其器，但不可火多。', '庚辛日见巳酉丑局，须带丙丁巳午一二位方成其器，但不可火多。', '格乎从革名偏厚'], 润下: ['壬癸日见申子辰全，或全归亥子丑；忌卯巳死绝之地。', '壬癸日见申子辰全，忌引卯巳死绝之地，三刑四冲之乡。', '局名润下最为真'], 稼穑: ['戊己日生逢辰戌丑未季月，是戊己忻逢四季，乃为稼穑之名。', '戊己忻逢四季，乃为稼穑之名。', '故土只四季也'] }[name])) : 0;
+    if ('甲乙'.includes(dG)) { ju('曲直', ['亥', '卯', '未'], true, '亥字带印'); ju('曲直', ['寅', '卯', '辰'], !ziHas('申') && !ziHas('酉'), '寅卯辰全，不见申酉（白帝）'); }
+    if ('丙丁'.includes(dG)) ju('炎上', ['寅', '午', '戌'], !ziHas('亥') && !ziHas('辰') && !ziHas('丑') && noGan('戊己'), '寅字带印，无亥水、无辰丑戊己晦火');
+    if ('庚辛'.includes(dG)) { const fire = P.filter(p => '丙丁'.includes(p.g) || '巳午'.includes(p.z)).length; ju('从革', ['巳', '酉', '丑'], fire >= 1 && fire <= 2, `带丙丁巳午${fire}位以成其器`); }
+    if ('壬癸'.includes(dG)) { ju('润下', ['申', '子', '辰'], !ziHas('卯') && !ziHas('巳'), '不见卯巳死绝之地'); ju('润下', ['亥', '子', '丑'], !ziHas('卯') && !ziHas('巳'), '全归亥子丑'); }
+    if ('戊己'.includes(dG) && '辰戌丑未'.includes(P[1].z)) t6('稼穑', '生四季月', '日柱', `日干${dG}，生于${P[1].z}月（四季）`, '戊己日生逢季月（辰戌丑未月）。', '戊己忻逢四季，乃为稼穑之名。', '是戊己生逢季月');
+    if ((['庚申', '辛酉'].includes(P[2].gz) && '申酉'.includes(P[1].z) && '亥子'.includes(hZ) && !hurt(dZ)) || (['庚辰', '庚子', '癸巳', '癸酉', '癸丑'].includes(P[2].gz) && '申酉亥子'.includes(P[1].z) && !P.some(p => g5(p.g) === '火' || eOf(p.z) === '火')))
+      t6('金白水清', '', '日柱', `日柱${P[2].gz}，生于${P[1].z}月${['庚申', '辛酉'].includes(P[2].gz) ? `，时支${hZ}遇水乡` : '，金水相停成局，无火伤、无土制'}`, '庚申、辛酉日生秋月令，引到时上遇亥子水乡，无刑冲破害；或庚辰、庚子、癸巳、癸酉、癸丑日生秋冬月令，无火伤、无土制，见金水相停成局。', '金白水清，此辈宜登科第。', '金清水白主荣贵，秀丽文章定出群');
+    if (['甲戌', '甲午', '甲寅', '丙午', '丙寅', '丙戌'].includes(P[2].gz) && '寅卯辰巳午'.includes(P[1].z) && !P.some(p => '金水'.includes(g5(p.g)) || '金水'.includes(eOf(p.z))) && ('木火'.includes(g5(hG)) || '木火'.includes(eOf(hZ))))
+      t6('木火交辉', '', '日柱', `日柱${P[2].gz}，生于${P[1].z}月（春或夏）；柱无金水伤坏，时上${hG}${hZ}有木火`, '甲戌、甲午、甲寅、丙午、丙寅、丙戌等日，生春月或夏月，柱无金水伤坏，时上有木火。', '火明木秀，生春月以为荣。', '木火有通明之象');
+    if (['壬午', '癸巳'].includes(P[2].gz) && !ziHas('寅') && !ziHas('卯')) t6('财官双美', '禄马同乡', '日柱', `日柱${P[2].gz}，日干自坐正财、正官之禄${P[2].gz === '壬午' ? '（丁财、己官俱禄于午）' : '（丙财、戊官俱禄于巳）'}；不见寅卯`, '壬午、癸巳二日，日干所坐正财正官俱禄于支下，号禄马同乡、财官双美；若见寅卯旺则秀而不实。', '六壬生临午位，号曰禄马同乡；癸日坐向巳宫，乃是财官双美。', '禄马同乡，不三台而八座');
+    { const FS = { 乙: '以金为煞', 丁: '以壬为官，金旺生水', 己: '金局伤官，亦名盗气', 癸: '用金神为印', 辛: '柱全金局为妙' }; if (FS[dG] && '巳酉丑'.includes(P[2].z) && ['巳', '酉', '丑'].every(ziHas)) t6('福德秀气', FS[dG], '日柱', `日柱${P[2].gz}，四柱巳酉丑金局全，${FS[dG]}`, '专以巳酉丑金局而看所得天干：乙巳、乙酉、乙丑，丁巳、丁酉、丁丑，己巳、己酉、己丑，癸巳、癸酉、癸丑，辛巳、辛酉、辛丑诸日，柱全金局。', '此格专以巳酉丑金局而看所得天干。', '福德秀气造化有'); }
+    { const me = g5(dG), mz = eOf(P[1].z), beast = [['青龙伏形', ['甲申', '甲戌', '乙巳', '乙酉', '乙丑'], mz === '金'], ['白虎持势', ['庚午', '庚寅', '庚戌', '辛巳', '辛卯', '辛未'], mz !== '水'], ['朱雀乘风', ['丙子', '丁亥', '丙申', '丙辰', '丁酉', '丁丑'], mz !== '土'], ['玄武当权', ['壬寅', '壬午', '壬戌', '壬辰', '癸巳', '癸丑', '癸未'], mz !== '木'], ['勾陈得位', ['戊寅', '戊辰', '戊子', '戊申', '己卯', '己亥', '己未'], mz !== '金']];
+      beast.forEach(([nm, days, ok]) => { if (days.includes(P[2].gz) && ok) t6(nm, '', '日柱', `日柱${P[2].gz}为${nm}之日；生于${P[1].z}月，月令${mz}为日干之${SHENG[me] === mz ? '食伤' : KE[me] === mz ? '财' : KE[mz] === me ? '官' : SHENG[mz] === me ? '印' : '比'}${mz === me ? '（比劫）' : ''}，日主有托`, `${nm}者，日干坐下财官印贵之日；要月令有托、官星得地（月支为日干之官、财、印或比劫，不以食伤为托）。`, `${nm}者，得其势也。俱坐下财官印，若身旺有依托，官星通月令生气，为贵。`, `${nm}要得真`); }); }
+    if (P.every(p => p.gz === P[0].gz)) t6('一气生成', P[0].gz === '壬寅' || P[0].gz === '辛卯' || P[0].gz === '甲戌' ? '富贵双全' : '', '四柱', `四柱皆${P[0].gz}，干支一气`, '天元一气：四柱干支一气，如四壬寅、四辛卯、四庚辰等；中间亦有轻重贵贱。', '天元一气，乃四壬寅，四辛卯，四庚辰，四己巳，四戊午，四丁未，四丙申，四乙酉，四甲戌，四癸亥是也。', '天元一气定尊荣，不杂天干一字清');
+    // 从格：《三命通会》卷五「弃命从煞」、卷六「弃命从财」。日干无根、四柱无比肩印绶，满盘皆财或皆煞，方论弃命相从
+    { const meE = g5(dG), BQ = { 子: '水', 丑: '土', 寅: '木', 卯: '木', 辰: '土', 巳: '火', 午: '火', 未: '土', 申: '金', 酉: '金', 戌: '土', 亥: '水' };
+      const yinE = Object.keys(SHENG).find(e => SHENG[e] === meE), caiE = KE[meE], shaE = Object.keys(KE).find(e => KE[e] === meE);
+      const units = [P[0].g, P[1].g, P[3].g].map(g5).concat(P.map(q => BQ[q.z]));
+      const rooted = units.some(e => e === meE || e === yinE), n = e => units.filter(x => x === e).length, nc = n(caiE), ns = n(shaE);
+      const why = `日干${dG}属${meE}，年月时干与四支（${units.join('、')}）中无比肩（${meE}）、印绶（${yinE}），日干无根`;
+      if (!rooted && nc >= 3 && nc > ns) t6('弃命从财', P[1].z === '财' ? '' : '', '日柱', `${why}；${KE[meE]}（我克之财）${nc}位，财星满盘`, '日干无气而满盘皆财，四柱不见比肩、印绶、通根，方论弃命从财；行运喜财官旺地，若逢根气（比劫、印绶）反为灾。', '弃命从财，须要会财，若逢根气，命损无猜。假如丁生酉月，柱多庚辛，日干无气，只得弃命相从，运入北方财官旺地，乃为入格，南行灾。古歌云：日干无气满盘财，弃命相从是福胎，运旺财官皆福贵，如逢根助反为灾。', '日干无气满盘财，弃命相从是福胎');
+      if (!rooted && ns >= 3 && ns > nc && dG !== '甲') t6('弃命从杀', YANG(dG) ? '阳干从之，次于阴干' : '阴干从之，煞纯多贵', '日柱', `${why}；${shaE}（克我之煞）${ns}位，煞神太重，身无所归`, '煞神太重，日干无根，四柱无一点比肩印绶，不得已而从之，方论弃命从杀；阴干从地支、煞纯者多贵，阳干从之亦贵而次于阴；惟阳木不能从煞。行运喜煞旺及财乡，若运扶身旺，与煞为敌，从杀不专，反为祸患。', '弃命从煞，须要会煞从财，忌煞从煞。盖言从煞格，以煞神太重，身无所归，不得已从之，要行煞旺及财乡，四柱无一点比肩印绶方论，如遇运扶身旺，与煞为敌，从煞不专，故为祸患。经云：弃命从煞论刚柔。言弃天干从地支，随五行性情，阴干从地支，煞纯者多贵，以阴柔能从物也。阳干从地支，煞纯者亦贵，但次于阴，以阳不受制也。水火金土皆从，惟阳木不能从。古歌曰：五阳坐日全逢煞，弃命相从寿不坚，如是五阴逢此地，身衰煞旺吉堪言。', '平生为富且贵，皆因煞重身柔。鬼多无鬼，反不为凶'); }
+    // —— 卷八补遗：五行生旺、禄之环锁 ——
+    { const e = P.map(p => p.nyE), up = e.every((x, i) => i === 3 || SHENG[x] === e[i + 1]), down = e.every((x, i) => i === 3 || SHENG[e[i + 1]] === x);
+      if (up || down) st8('五行生旺', '四柱', `四柱纳音${P.map(p => p.nayin).join('、')}，自${up ? '年而时' : '时而年'}递相生`, '四柱纳音依序递相生，往来旺相；虽居衰困之地，而互换相生。', '大凡人命，虽居衰困之地，然后互换相生，往来旺相者，生来四柱值此，虽贫而复建，未显而终荣。名曰先驳杂，而后纯粹也。'); }
+    { const zs5 = P5.map(p => p.z), lus = [0, 1, 2, 3].filter(i => zs5.includes(LU[gi(P[i].g)]) && !P.some(q => (q.kong || []).includes(LU[gi(P[i].g)])));
+      if (lus.length >= 3) st8('禄之环锁', '四柱', `${lus.map(i => PN[i] + '干' + P[i].g).join('、')}之禄${[...new Set(lus.map(i => LU[gi(P[i].g)]))].join('、')}见于四支或胎元${r.taiYuan || ''}，且不落旬空`, '四柱天元之禄往来四柱、胎元而不落空亡，谓之禄之环锁；更得驿马助之为上。', '禄者，富贵之所出也。欲环而不绝，朝挹而不闲者，乃为环也。五行年、月、日、时、胎，天元禄往来而不空者，名曰禄之环锁，更得天马助之，不可得而及也。', '虽不封官，也照样有钱花（禄根安在同支）。'); }
+    // —— 《兰台妙选》补格（条件转引自《三命法学习手册》表08-2、09-1、14-4，手册只节引原文者照录并注明）——
+    const NY_JIN = '甲子乙丑壬寅癸卯庚辰辛巳甲午乙未壬申癸酉庚戌辛亥';
+    const LT2 = '《兰台妙选》上篇；《三命法学习手册》表08-2、09-1、14-4（节引）', lt2 = (name, at, why, rule, quote) => add('兰台妙选贵格', name, '', at, why, rule, quote, LT2, '');
+    { const zz = ['辛巳', '癸酉', '己亥', '辛卯', '甲申', '丙子', '丙寅', '戊午', '戊申', '庚子'], zc = P5.filter(p => zz.includes(p.gz));
+      if (zc.length) lt2('自生自旺', zc.map(p => p.name).join('、'), zc.map(p => `${p.name}${p.gz}`).join('、') + '为纳音自生、自旺之位', '金辛巳自生、癸酉自旺；木己亥自生、辛卯自旺；水甲申自生、丙子自旺；火丙寅自生、戊午自旺；土戊申自生、庚子自旺。四柱、胎元见之即是；若又见生旺太过，则反不为佳。', '若命带自生自旺，便见亨通。'); }
+    { const top = [0, 1].filter(i => P[i].nyE === '火'), bot = [2, 3].filter(i => P[i].nyE === '水'); if (top.length && bot.length) lt2('水火既济', '年月·日时', `${top.map(i => PN[i] + P[i].gz).join('、')}纳音火在上，${bot.map(i => PN[i] + P[i].gz).join('、')}纳音水在下`, '火在上而水在下：上者年月，下者日时。', '火在上而水在下……盖上者年月，下者日时。'); }
+    { const wp = [0, 2].filter(i => P[i].gz === '戊午'), hx = P5.filter(p => '亥子丑'.includes(p.z)); if (wp.length && hx.length) lt('日月分秀', (wp[0] === 2 ? '日柱（借用）·' : '年柱·') + hx.map(p => p.name).join('、'), `${PN[wp[0]]}柱戊午为太阳之位，${hx.map(p => p.name + p.z).join('、')}应格${wp[0] === 2 ? '；正例以年命起，此为借用日柱，力量轻' : ''}`, '戊午生人须得亥子丑为应格；正例以年命起，亦可引用日柱。', wp[0] === 2, wp.concat(hx.map(p => p.i))); }
+    { const jz = [0, 2].filter(i => '壬申癸酉'.includes(P[i].gz)), d = P.filter(p => '甲辰乙巳'.includes(p.gz)); if (jz.length && d.length) lt('灯花拂剑', PN[jz[0]] + '柱→' + d.map(p => p.name).join('、'), `${PN[jz[0]]}柱${P[jz[0]].gz}纳音剑锋金，${d.map(p => p.name + p.gz).join('、')}纳音覆灯火${jz[0] === 2 ? '；正例以年命起，此为借用日柱' : ''}`, '壬申、癸酉剑锋金生人，得甲辰、乙巳覆灯火。', jz[0] === 2, jz.concat(d.map(p => p.i))); }
+    { const yl = [0, 2].filter(i => '壬午癸未'.includes(P[i].gz)), j = P.filter((p, k) => k > (yl[0] || 0) && NY_JIN.includes(p.gz)); if (yl.length && '寅卯辰'.includes(P[1].z) && j.length) lt('杨柳拖金', PN[yl[0]] + '柱·春月→' + j.map(p => p.name).join('、'), `${PN[yl[0]]}柱${P[yl[0]].gz}纳音杨柳木，生于${P[1].z}月三春，${j.map(p => p.name + p.gz).join('、')}纳音属金${yl[0] === 2 ? '；正例以年命起，此为借用日柱' : ''}`, '壬午、癸未杨柳木，生于三春而得一金。', yl[0] === 2, yl.concat([1]).concat(j.map(p => p.i))); }
+    { const sk = [0, 2].filter(i => P[i].z === '巳'), cl = P.filter(p => p.z === '辰'), tw = P.filter(p => '丙午丁未'.includes(p.gz)); if (sk.length && cl.length && tw.length) lt('蛇化青龙入天池', PN[sk[0]] + '支·' + cl.map(p => p.name).join('、') + '·' + tw.map(p => p.name).join('、'), `${PN[sk[0]]}支巳为蛇，${cl.map(p => p.name + p.z).join('、')}化青龙，更逢${tw.map(p => p.gz).join('、')}天河水${sk[0] === 2 ? '；正例以年命起，此为借用日柱' : ''}`, '巳人得辰而为青龙，更逢丙午丁未天池；亦须得时者为荣。', sk[0] === 2, sk.concat(cl.map(p => p.i)).concat(tw.map(p => p.i))); }
+    { const js = P.filter(p => p.nyE === '金'), ss = P.filter(p => p.nyE === '水'); if (js.length && ss.length && '申酉戌'.includes(P[1].z)) lt2('金白水清（纳音）', '四柱·秋月', `四柱纳音${js.map(p => p.name + p.nayin).join('、')}与${ss.map(p => p.name + p.nayin).join('、')}金水俱见，生于${P[1].z}月秋令`, '四柱纳音有金有水，生于秋月；他时不取。'); }
+    { const wx = P.filter(p => '乙亥丁巳'.includes(p.gz)); if (wx.length) lt2('文星', wx.map(p => p.name).join('、'), wx.map(p => p.name + p.gz).join('、') + '为文星', '乙亥、丁巳为文星。', '乙亥丁巳为文星。'); }
+    return out;
+  }
+  return { GAN, ZHI, JIAZI, CS, HAI, PO, XING, SAN_HUI, shenSha, paipan, shenSha, gz, nayin, nyElem, lu, yangRen, feiRen, elemCs, ganCs, heIdx, FA_YONG, fyPos, fyName, YANG, PI, zOf, zi, gi, gzi, CHONG, LIU_HE, xunKong, SAN_HE, SAN_HE_NAME, ELEM_OF_ZHI, geJu };
 })();
 if (typeof module !== 'undefined') module.exports = LM;
 
@@ -9179,6 +9579,10 @@ const S = { chart: null, dy: 0, liu: 0, showYun: false, showMo: false, showRi: f
 
 // 更新日志：每次发布在此追加一条（新增 / 修改 / 删除）
 const CHANGELOG = [
+  { v: 'v0.21', d: '2026-12-30', items: [['chg', '格局页改为大卡片竖排：每张卡片顶部先标出本盘四柱中成格所对应的柱位，其下依次排列本盘何以成格、原文断语、映射现实、古书命例、原文，判定原则与他书互证折叠在卡片底部。'], ['add', '新增从格：同一格局而柱位不在正位者（如主本相生正位在年、日，出现在月日、年时、日时等柱对），借用成格、力量减等，单独标出并排在正格之后。依据《续编星命总括新集》卷八「年为主，日为本」「时君也，日臣也」与《兰台妙选》「得己未时为正，反之可借用」；天官、文馆、科名、福星、马贵、印贵、命印贵落在月柱、胎元者亦按从格列出。'], ['add', '补足此前漏判的格局：五行生旺、禄之环锁（卷八）；自生自旺、水火既济、日月分秀、灯花拂剑、杨柳拖金、蛇化青龙入天池、金白水清（纳音）、文星（《兰台妙选》，条件转引自《三命法学习手册》）。'], ['chg', '神煞弹窗新增「诸书论断」与「今人取象」：诸书论断只引《三命通会》《续编星命总括新集》《应天歌》等原文，今人取象以「可以理解为」起头，标明不是原文。']] },
+  { v: 'v0.20', d: '2026-12-30', items: [['chg', '宫位和六亲页改为按行对齐：同一项目在四柱中处于同一行、等高；「岁月」四柱并列，注明初主、中主、末主所对应的岁数；新增「六亲分属」，按《三命通会》「论六亲」以日干起十干，列出父、母、妻、子、女、孙、祖母、祖父、丈人、丈母、妻舅等各是何干，并标出本盘落在何柱。'], ['chg', '身体部位区放宽字号与行距，窄屏自动改为两列；「关系所及」条目改用醒目的暖色，与页面主色互为补色。'], ['add', '格局页增补弃命从财、弃命从杀两个从格（取自《三命通会》卷五、卷六）；格局卡片新增「映射现实」「他书互证」「古书命例」三栏，逐格列出其他古书的同条说法，取法不同或结论相反之处照实注明。'], ['chg', '神煞页「当前大运与流年」改为与上方四柱相同的堆叠卡片，点击页脚在大运、流年、流月、流日之间切换。'], ['chg', '主页更新日志默认只显示最新一版，点击可展开以往各版。']] },
+  { v: 'v0.19', d: '2026-12-30', items: [['add', '宫位和六亲页下方新增「身体部位与原局关系」区：按《三命通会》卷七所载干支所属身体部位与脏腑，逐柱列出天干、地支所主；原局中的干克与支冲、刑、害、破，对应到两柱所主的部位，点击可看原文与所应病证。'], ['chg', '宫位和六亲页四柱改为永远并排、随屏宽自适应；每行内容改为框架内的小胶囊，便于阅读。'], ['chg', '神煞页改为卡片堆叠：最上层为年柱，后方露出月、日、时柱的页脚，点击页脚或上方标签切换；命盘页神煞列固定一行两个。'], ['add', '格局页增补《应天歌》诸格（罗纹贵人、自生带贵、变杀为权、生处聚生、四柱聚生、五行一字、龙化鹏膊、死中得母、绝处逢生、地纪四极）与《三命通会》卷六诸格（日贵、日德、魁罡、拱禄拱贵、冲禄、六阴朝阳、六乙鼠贵、六壬趋艮、六甲趋乾、壬骑龙背、子遥巳禄、丑遥巳禄、虎午奔巳、羊击猪蛇、子午双包、禄元互换、还魂借气、八专禄旺、曲直、炎上、从革、润下、稼穑、金白水清、木火交辉、财官双美、福德秀气、青龙伏形、白虎持势、朱雀乘风、玄武当权、勾陈得位、一气生成）。'], ['add', '左上角新增深夜模式开关（月亮 / 太阳）：黑色背景、白色文字，选择会记住。'], ['chg', '主页性别选项改为「乾造」「坤造」。']] },
+  { v: 'v0.18', d: '2026-12-30', items: [['add', '新增「格局」页：以年干为命主，逐格核对《续编星命总括新集》贵格门、格例门与《兰台妙选》上篇诸格；只显示本盘入格的格局，点击格局名称展开判定原则、入格缘由与原文。'], ['chg', '主页的出生日期改为日历式选择（年份、月份步进 + 日期网格），出生时间改为时辰、小时、分钟三行点选，不再弹出拥挤的长列表。'], ['chg', '按八字输入时新增「八字所在年份」：选定后反推出唯一的公历日期与时辰，从而排大运、流年与起运；不选则仍只看原局。']] },
   { v: 'v0.17', d: '2026-12-30', items: [['chg', '天干之间不论冲，只论合、生、克（三命法冲只在地支）。'], ['chg', '原局关系、岁运关系精简：去掉「X干」「X支」等说明文字，每条直接写干支名与现存关系（如「子午　冲」「午子　冲」）；地支关系按力量大小排列（会、合、冲、刑、害、破）。'], ['chg', '「四柱与六亲」页更名为「宫位和六亲」并重做：按本局四柱逐柱显示八字，天干上方为宫位、所主与天元所应，地支下方为所主之人、岁月、地元所应与日干在此支的十二长生；所主内容严格取自《三命法学习手册》表01-1、表12-1、表08-1，手册未载的类象不再显示。']] },
   { v: 'v0.16', d: '2026-12-30', items: [['add', '命盘右上角新增「岁运」开关，默认关闭：命盘只保留干净的原局结构（四柱与原局关系），不显示流年、大运列、岁运关系框与大运流年网格；打开后才显示这些内容，「月运 / 日运」开关也随之启用。'], ['chg', '「导出文档」跟随岁运开关：关闭时只导出原局命盘表与原局关系。']] },
   { v: 'v0.15', d: '2026-12-27', items: [['chg', '去掉密码门，改为入门问答：每次打开随机问「某干之禄在哪」，三选一，答对才能使用；答错会提示并允许重选。']] },
@@ -9198,7 +9602,12 @@ const CHANGELOG = [
   { v: 'v0.1', d: '2026-12-27', items: [['add', '禄命法排盘：地方平太阳时、立春/正月朔年柱分界、零点/23 点换日开关。'], ['add', '十干发用（阳顺阴逆，口诀弹窗）、十干与纳音十二长生、年命纳音对支、旬空、神煞（《三车一览》《三命通会》）、禄马贵（建禄、见禄、暗禄、夹禄拱禄、驿马合马冲马）。'], ['add', '大运 12 步排至 120 岁，每运 10 流年；岁运神煞按第五柱代入取法。'], ['add', '岁运关系 / 原局关系两框，各含天干、地支小框；神煞弹窗含取法、原文、古义、空亡状态。'], ['add', '四柱与六亲页：六亲、身体部位、社会关系、所主岁月；主页引用文献框。'], ['add', '全站干支按五行上色并标阴阳角标，胶囊式盘面。']] },
 ];
 const LOG_K = { add: '新增', chg: '修改', del: '删除' };
-function renderLog() { document.getElementById('changelog').innerHTML = `<div class="lt">更新日志</div>` + CHANGELOG.map(c => `<div class="ver-row"><div class="vh">${c.v}<span>${c.d}</span></div>${c.items.map(([k, s]) => `<div class="li ${k}"><b>${LOG_K[k]}</b>${s}</div>`).join('')}</div>`).join(''); document.getElementById('ver').textContent = CHANGELOG[0].v; }
+function renderLog(all) {
+  const one = c => `<div class="ver-row"><div class="vh">${c.v}<span>${c.d}</span></div>${c.items.map(([k, t]) => `<div class="li ${k}"><b>${LOG_K[k]}</b>${t}</div>`).join('')}</div>`;
+  const list = all ? CHANGELOG : CHANGELOG.slice(0, 1), n = CHANGELOG.length - 1;
+  document.getElementById('changelog').innerHTML = `<div class="lt">更新日志${all ? '' : `　<span class="lg-hint">只显示最新一版</span>`}</div>` + list.map(one).join('') + (n > 0 ? `<div class="lg-more" onclick="renderLog(${all ? 'false' : 'true'})">${all ? '收起以往版本' : `展开以往 ${n} 个版本`}</div>` : '');
+  document.getElementById('ver').textContent = CHANGELOG[0].v;
+}
 
 // ---- 入门问答：每次打开随机问一干之禄所在，三选一，答对才能使用 ----
 function rnd(n) { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } }
@@ -9221,25 +9630,63 @@ function gateInit() {
   gateAsk();
 }
 window.addEventListener('pageshow', e => { if (e.persisted) { sessionStorage.removeItem('smfp_ok'); document.getElementById('gate').classList.remove('hidden'); document.body.classList.add('locked'); gateAsk(); } });
+// ---- 深夜模式：左上角月亮 / 太阳切换，选择记在本地 ----
+const ICON_MOON = '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>', ICON_SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function applyTheme() { const dark = document.documentElement.classList.contains('dark'); const b = document.getElementById('themeBtn'); if (b) { b.innerHTML = dark ? ICON_SUN : ICON_MOON; b.title = dark ? '切换为日间模式' : '切换为深夜模式'; } const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? '#000000' : '#ffffff'; }
+function tglTheme() { document.documentElement.classList.toggle('dark'); try { localStorage.setItem('smfp_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light'); } catch (e) { } applyTheme(); }
 function lockGate() { sessionStorage.removeItem('smfp_ok'); location.reload(); }
 
+// ---- 日期（日历）与时间选择 ----
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+function fillDays() { const y = +document.getElementById('y').value, m = +document.getElementById('mo').value; const n = new Date(y, m, 0).getDate(); const s = document.getElementById('da'); const keep = +s.value || new Date().getDate(); s.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join(''); s.value = Math.min(keep, n); }
+function syncDT() { const y = +document.getElementById('y').value, m = +document.getElementById('mo').value, d = +document.getElementById('da').value, hh = +document.getElementById('hh').value, mi = +document.getElementById('mi').value;
+  const idx = Math.floor((((hh * 60 + mi + 60) % 1440)) / 120), late = idx === 0 && hh >= 23;
+  document.getElementById('dateBtn').textContent = `${y}年${m}月${d}日`;
+  document.getElementById('timeBtn').textContent = `${String(hh).padStart(2, '0')}:${String(mi).padStart(2, '0')}　${late ? '夜子' : LM.ZHI[idx]}时`; }
+let CAL = { y: 2000, m: 1 };
+function openCal() { CAL = { y: +document.getElementById('y').value, m: +document.getElementById('mo').value }; renderCal(); }
+function calShift(dy, dm) { CAL.m += dm; CAL.y += dy; CAL.y += Math.floor((CAL.m - 1) / 12); CAL.m = ((CAL.m - 1) % 12 + 12) % 12 + 1; renderCal(); }
+function renderCal() {
+  const sy = +document.getElementById('y').value, sm = +document.getElementById('mo').value, sd = +document.getElementById('da').value;
+  const first = new Date(CAL.y, CAL.m - 1, 1).getDay(), n = new Date(CAL.y, CAL.m, 0).getDate();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<span></span>';
+  for (let d = 1; d <= n; d++) { const w = new Date(CAL.y, CAL.m - 1, d).getDay(), on = CAL.y === sy && CAL.m === sm && d === sd; cells += `<span class="cal-d${on ? ' on' : ''}${w === 0 || w === 6 ? ' wk' : ''}" onclick="pickDate(${d})">${d}</span>`; }
+  openModal(`<h4>出生日期</h4><div class="cal-nav"><span class="cal-ar" onclick="calShift(-10,0)">‹‹</span><span class="cal-ar" onclick="calShift(-1,0)">‹</span><b>${CAL.y}年</b><span class="cal-ar" onclick="calShift(1,0)">›</span><span class="cal-ar" onclick="calShift(10,0)">››</span></div>
+    <div class="cal-mo">${Array.from({ length: 12 }, (_, i) => `<span class="${CAL.m === i + 1 ? 'on' : ''}" onclick="calShift(0,${i + 1 - CAL.m})">${i + 1}月</span>`).join('')}</div>
+    <div class="cal-wd">${WD.map(w => `<span>${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div><p class="small" style="margin:10px 0 0">‹ › 加减一年，‹‹ ›› 加减十年。</p>`);
+}
+function pickDate(d) { document.getElementById('y').value = CAL.y; document.getElementById('mo').value = CAL.m; fillDays(); document.getElementById('da').value = d; syncDT(); closeModal(); }
+function openTimePick() { S.tp = { hh: +document.getElementById('hh').value, mi: +document.getElementById('mi').value }; renderTP(); }
+function renderTP() {
+  const { hh, mi } = S.tp, idx = Math.floor((((hh * 60 + mi + 60) % 1440)) / 120);
+  const chip = (v, on, code) => `<span class="tp-o${on ? ' on' : ''}" onclick="${code}">${v}</span>`;
+  const mins = [...new Set(mi % 5 ? [mi, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55])];
+  openModal(`<h4>出生时间</h4><div class="sub">先点时辰，再微调小时与分钟。</div>
+    <div class="tp-t">时辰</div><div class="tp-row">${[...LM.ZHI].map((z, i) => chip((i === 0 ? '子' : z) + '时', idx === i && !(i === 0 && hh >= 23), `tpSet(${i === 0 ? 0 : i * 2 - 1},0)`)).join('')}</div>
+    <div class="tp-t">小时</div><div class="tp-row">${Array.from({ length: 24 }, (_, i) => chip(String(i).padStart(2, '0'), i === hh, `tpSet(${i},${mi})`)).join('')}</div>
+    <div class="tp-t">分钟</div><div class="tp-row">${mins.map(v => chip(String(v).padStart(2, '0'), v === mi, `tpSet(${hh},${v})`)).join('')}</div>
+    <div class="tp-foot"><span class="mini-btn" onclick="tpSet(12,0)">设为 12:00</span><button class="btn" style="padding:8px 22px;font-size:14px" onclick="tpOk()">确定</button></div>`);
+}
+function tpSet(hh, mi) { S.tp = { hh, mi }; renderTP(); }
+function tpOk() { document.getElementById('hh').value = S.tp.hh; document.getElementById('mi').value = S.tp.mi; syncDT(); closeModal(); }
 function init() {
   renderLog();
+  applyTheme();
   gateInit();
   const sel = document.getElementById('city');
   const byProv = {}; CITY_FULL.forEach(c => { (byProv[c.p] = byProv[c.p] || []).push(c); });
   Object.keys(byProv).forEach(p => { const g = document.createElement('optgroup'); g.label = p; byProv[p].forEach(c => g.append(new Option(`${c.n}（${c.lng}°E）`, `${c.p}|${c.n}|${c.lng}`))); sel.append(g); });
   sel.append(new Option('其他（手填经度）', 'custom'));
   sel.onchange = () => document.getElementById('lonRow').classList.toggle('hidden', sel.value !== 'custom');
-  // 日期、时间改为下拉，手机端点选即可
+  // 日期、时间：日历式选择；隐藏的 select 仍是数据源，便于恢复上次输入
   const now = new Date();
   const fill = (id, arr, v) => { const s = document.getElementById(id); s.innerHTML = arr.map(x => `<option value="${x}">${x}</option>`).join(''); s.value = v; };
-  const fillDays = () => { const y = +document.getElementById('y').value, m = +document.getElementById('mo').value; const n = new Date(y, m, 0).getDate(); const s = document.getElementById('da'); const keep = +s.value || now.getDate(); s.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join(''); s.value = Math.min(keep, n); };
   fill('y', Array.from({ length: 201 }, (_, i) => 1900 + i), now.getFullYear());
   fill('mo', Array.from({ length: 12 }, (_, i) => i + 1), now.getMonth() + 1);
-  fillDays(); fill('hh', Array.from({ length: 24 }, (_, i) => i), 12); fill('mi', Array.from({ length: 60 }, (_, i) => i), 0);
-  document.getElementById('y').onchange = document.getElementById('mo').onchange = fillDays;
-  [0, 1, 2, 3].forEach(i => { const s = document.getElementById('bz' + i); LM.JIAZI.forEach(x => s.add(new Option(x, x))); });
+  fillDays(); fill('hh', Array.from({ length: 24 }, (_, i) => i), 12); fill('mi', Array.from({ length: 60 }, (_, i) => i), 0); syncDT();
+  document.getElementById('y').onchange = document.getElementById('mo').onchange = () => { fillDays(); syncDT(); };
+  [0, 1, 2, 3].forEach(i => { const s = document.getElementById('bz' + i); LM.JIAZI.forEach(x => s.add(new Option(x, x))); s.onchange = fillBzYears; });
+  document.getElementById('bzY').onchange = () => { S.bzYUser = true; };
   const seg = (id, cb) => document.getElementById(id).querySelectorAll('span').forEach(sp => sp.onclick = () => { document.getElementById(id).querySelectorAll('span').forEach(x => x.classList.remove('on')); sp.classList.add('on'); cb && cb(sp.dataset.v); });
   seg('segG'); seg('segYB'); seg('segZI');
   seg('segMode', v => { document.getElementById('modeBirth').classList.toggle('hidden', v !== 'birth'); document.getElementById('modeBazi').classList.toggle('hidden', v !== 'bazi'); });
@@ -9247,7 +9694,7 @@ function init() {
   document.getElementById('go').onclick = go;
   document.getElementById('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
   setupPickers();
-  try { const sv = JSON.parse(localStorage.getItem('smfp') || 'null'); if (sv) { document.getElementById('name').value = sv.name || ''; setSeg('segG', sv.gender); if (sv.kind === 'birth') { setSeg('segMode', 'birth'); document.getElementById('modeBirth').classList.remove('hidden'); document.getElementById('modeBazi').classList.add('hidden'); if (Array.isArray(sv.d)) { document.getElementById('y').value = sv.d[0]; document.getElementById('mo').value = sv.d[1]; fillDays(); document.getElementById('da').value = sv.d[2]; document.getElementById('hh').value = sv.t[0]; document.getElementById('mi').value = sv.t[1]; } if ([...sel.options].some(o => o.value === sv.city)) sel.value = sv.city; } else { setSeg('segMode', 'bazi'); document.getElementById('modeBirth').classList.add('hidden'); document.getElementById('modeBazi').classList.remove('hidden'); [0, 1, 2, 3].forEach(i => document.getElementById('bz' + i).value = sv.bz[i]); } } } catch (e) { }
+  try { const sv = JSON.parse(localStorage.getItem('smfp') || 'null'); if (sv) { document.getElementById('name').value = sv.name || ''; setSeg('segG', sv.gender); if (sv.kind === 'birth') { setSeg('segMode', 'birth'); document.getElementById('modeBirth').classList.remove('hidden'); document.getElementById('modeBazi').classList.add('hidden'); if (Array.isArray(sv.d)) { document.getElementById('y').value = sv.d[0]; document.getElementById('mo').value = sv.d[1]; fillDays(); document.getElementById('da').value = sv.d[2]; document.getElementById('hh').value = sv.t[0]; document.getElementById('mi').value = sv.t[1]; syncDT(); } if ([...sel.options].some(o => o.value === sv.city)) sel.value = sv.city; } else { setSeg('segMode', 'bazi'); document.getElementById('modeBirth').classList.add('hidden'); document.getElementById('modeBazi').classList.remove('hidden'); [0, 1, 2, 3].forEach(i => document.getElementById('bz' + i).value = sv.bz[i]); fillBzYears(); if (sv.y) document.getElementById('bzY').value = sv.y; } } } catch (e) { }
 }
 const setSeg = (id, v) => document.getElementById(id).querySelectorAll('span').forEach(x => x.classList.toggle('on', x.dataset.v === v));
 const segV = id => document.getElementById(id).querySelector('span.on').dataset.v;
@@ -9291,14 +9738,41 @@ function go() {
     r = LM.paipan({ y, m, d, hh, mm, gender, lon, yearBoundary: segV('segYB'), ziSwitch: segV('segZI') }, cal); r.kind = 'birth'; r.birthYear = y;
     localStorage.setItem('smfp', JSON.stringify({ kind: 'birth', name, gender, d: [y, m, d], t: [hh, mm], city: cv }));
   } else {
-    const bz = [0, 1, 2, 3].map(i => document.getElementById('bz' + i).value);
-    r = fromBazi(bz, gender); r.kind = 'bazi'; r.birthYear = null;
-    localStorage.setItem('smfp', JSON.stringify({ kind: 'bazi', name, gender, bz }));
+    const bz = [0, 1, 2, 3].map(i => document.getElementById('bz' + i).value), yv = document.getElementById('bzY').value;
+    r = null;
+    if (yv) { const s = JSON.parse(yv); const t = LM.paipan({ y: s[0], m: s[1], d: s[2], hh: s[3], mm: 30, gender, lon: 120, yearBoundary: segV('segYB'), ziSwitch: segV('segZI') }, cal);
+      if (t.pillars.every((p, i) => p.g + p.z === bz[i])) { r = t; r.kind = 'bazi'; r.birthYear = s[0]; r.note = t.note.concat([`按八字输入，已据所在年份反推生辰：${s[0]}年${s[1]}月${s[2]}日 ${LM.ZHI[s[4]]}时；以干支为准，不作平太阳时换算。`]); } }
+    if (!r) { r = fromBazi(bz, gender); r.kind = 'bazi'; r.birthYear = null; }
+    localStorage.setItem('smfp', JSON.stringify({ kind: 'bazi', name, gender, bz, y: yv }));
   }
   r.name = name; r.gender = gender;
   const thisYear = new Date().getFullYear(); const di = r.dayun.findIndex(d => thisYear >= d.from && thisYear <= d.to);
   S.dy = di >= 0 ? di : 0; S.liu = di >= 0 ? thisYear - r.dayun[di].from : 0; S.chart = r;
-  renderChart(); renderSS(); renderKin(); show('chart');
+  renderChart(); renderSS(); renderGe(); renderKin(); show('chart');
+}
+// 八字 + 年份 → 公历日期与时辰：年柱定年、日柱定日、时柱定时辰，四柱齐则唯一
+function solveBazi(bz) {
+  const yb = segV('segYB'), out = [], y1 = new Date().getFullYear() + 1, hIdx = LM.zi(bz[3][1]), hh = (hIdx * 2 + 23) % 24;
+  const hours = hIdx === 0 ? [0, 23] : [hh];
+  for (let Y = 1900; Y <= y1; Y++) {
+    const ygz = yb === 'zhengshuo' ? cal.yearGZ_Zhengshuo(Y, 7, 1) : cal.yearGZ_Lichun(new Date(Date.UTC(Y, 6, 1, 4)));
+    if (ygz !== bz[0]) continue;
+    for (let t = Date.UTC(Y, 0, 1); t <= Date.UTC(Y + 1, 2, 15); t += 86400000) {
+      if (cal.dayGZ(new Date(t)) !== bz[2]) continue;
+      const dt = new Date(t), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+      hours.forEach(h => { const r = LM.paipan({ y: dt.getUTCFullYear(), m, d, hh: h, mm: 30, gender: '男', lon: 120, yearBoundary: yb, ziSwitch: segV('segZI') }, cal);
+        if (r.pillars.every((p, i) => p.g + p.z === bz[i])) out.push({ y: dt.getUTCFullYear(), m, d, hh: h, idx: r.hourIdx }); });
+    }
+  }
+  return out;
+}
+function fillBzYears() {
+  const bz = [0, 1, 2, 3].map(i => document.getElementById('bz' + i).value), sel = document.getElementById('bzY'), keep = sel.value;
+  const list = bz[0] ? solveBazi(bz) : [];
+  const val = s => `[${s.y},${s.m},${s.d},${s.hh},${s.idx}]`, vals = [''].concat(list.map(val));
+  sel.innerHTML = '<option value="">不选（只看原局，不排岁运）</option>' + list.map(s => `<option value="${val(s)}">${s.y}年${s.m}月${s.d}日 ${LM.ZHI[s.idx]}时${s.hh === 23 ? '（夜子）' : ''}</option>`).join('');
+  sel.value = S.bzYUser ? (vals.includes(keep) ? keep : '') : vals[vals.length - 1];   // 用户未手动选过时默认取最近的一个年份
+  document.getElementById('bzYNote').textContent = list.length ? `此八字在所选年份内可对应到具体生辰，已按当前「年柱分界」「子时分界」设置反推；选定后即可排大运、流年与起运。` : '按八字输入时没有生辰：不选年份则只看原局。此八字在 1900 年至今未找到对应日期，请核对四柱。';
 }
 // 直接输入八字：无生辰，只算原局
 function fromBazi(bz, gender) {
@@ -9448,7 +9922,7 @@ function cap(p, r, opts) {
     <div class="ny">${nyPaint(p)}</div>
     <div class="kv">旬空 ${paint(p.kong)}</div>
   </div>`,
-    sub(`神煞（${p.name}${p.i < 0 ? '' : '柱'}所带）`, ss.length ? `<div class="chips" style="margin-top:0">${ss.map((s, k) => `<span class="chip" onclick="ssBox('${p.name}',${k})">${s.name.replace(/（.*$/, '')}</span>`).join('')}</div>` : '<span class="small">无</span>'),
+    sub(`神煞（${p.name}${p.i < 0 ? '' : '柱'}所带）`, ss.length ? `<div class="chips ss2">${ss.map((s, k) => `<span class="chip" onclick="ssBox('${p.name}',${k})">${s.name.replace(/（.*$/, '')}</span>`).join('')}</div>` : '<span class="small">无</span>'),
     sub(`十干十二长生 · ${paint(p.g)}坐${paint(p.z)}`, p.ganSelf),
     sub(`纳音十二长生 · ${eTag(p.nyE, p.nayin)}坐${paint(p.z)}`, p.csSelf),
     sub(`年命纳音${eTag(r.yearE, r.yearE)} 对此支${paint(p.z)}`, nyCs, r.yearE),
@@ -9541,6 +10015,540 @@ function pickDy(i) { S.dy = i; S.liu = 0; S.mo = 0; S.ri = 0; renderChart(); }
 function pickLiu(i, j) { S.dy = i; S.liu = j; S.mo = 0; S.ri = 0; renderChart(); }
 
 // ---- 神煞弹窗 ----
+// ---- 神煞补注：诸书论断与今人取象 ----
+// n 为诸书原文（只引原文，今人归纳不入引号）；m 以「可以理解为」起头，是今人归纳，不是原文。
+const SS_MORE = {
+  天乙贵人: [
+    "可以理解为：关键时候有人提携、解围，本人也多得上位者赏识；贵人所临之支最怕冲破与空亡。",
+    [
+      [
+        "《三命通会》卷三·论天乙贵人",
+        "其神最尊贵，所至之处，一切凶煞隐然而避。"
+      ],
+      [
+        "《三命通会》卷三·论天乙贵人（引壶中子）",
+        "贵人分治昼夜，各自专权，以昼生遇昼贵，夜生遇夜贵，为得力。"
+      ]
+    ]
+  ],
+  天官贵人: [
+    "可以理解为：有正当的职务与名分，行事果断有谋略，能在众人之上拿主意。",
+    [
+      [
+        "《续编星命总括新集》卷一·天官贵",
+        "帝座者，时也。君相者，日也。"
+      ],
+      [
+        "《三车一览》卷四·论天官贵人",
+        "凡人若值临时日，三合为灾仔细详。"
+      ]
+    ]
+  ],
+  太极贵人: [
+    "可以理解为：做事有始有终，能守住本分与根基，一生有所归依。",
+    [
+      [
+        "《三命通会》卷三·论太极贵",
+        "太极者，太初也，始也，物造于初为太极，成也，收也，物有所归曰极。造化始终相保，乃曰太极贵也。"
+      ],
+      [
+        "《三命通会》卷三·论太极贵（引理愚歌）",
+        "四库全时为至贵，位班上列据权衡。"
+      ]
+    ]
+  ],
+  天福贵人: [
+    "可以理解为：福气临身，衣食丰足，为人厚道稳重，一生少有大风浪。",
+    [
+      [
+        "《续编星命总括新集》卷三·福星贵",
+        "时上遇之，一当其二。日上遇之，一当其一。月上遇之，二当其一。胎上遇之，三当其一。"
+      ]
+    ]
+  ],
+  福星贵人: [
+    "可以理解为：衣食无忧、少劳多获，古人所谓「虽不贵显，亦为富足之命」。",
+    [
+      [
+        "《三车一览》卷五·论福星贵人",
+        "遁得本旬中真食神者，斯谓之福星也。若遇之者，虽不贵显，亦为富足之命。"
+      ],
+      [
+        "《续编星命总括新集》卷三·福星贵",
+        "时上遇之，一当其二。日上遇之，一当其一。月上遇之，二当其一。胎上遇之，三当其一。"
+      ]
+    ]
+  ],
+  文昌贵: [
+    "可以理解为：读书、考试、写作顺利，利于学历、文书、研究一类事情。",
+    []
+  ],
+  学堂: [
+    "可以理解为：读书学习有天赋，利于学历、考试、著述。",
+    [
+      [
+        "《三命通会》卷三·论学堂词馆",
+        "夫学堂者，如人读书之在学堂；词馆者，如今官翰林，谓之词馆，取其学业精专，文章出类。"
+      ],
+      [
+        "《三命通会》卷三·论学堂词馆",
+        "兼官印、驿马，其福厚；遇禄、贵、奇、德，其气清；值刑克冲破，其气浊。"
+      ]
+    ]
+  ],
+  词馆: [
+    "可以理解为：文章、言辞出色，适合文字、学术、传媒一类工作。",
+    [
+      [
+        "《三命通会》卷三·论学堂词馆",
+        "清则科名巍峨，厚则官尊荣显，浊则福禄微薄，官职卑贱。"
+      ]
+    ]
+  ],
+  正印: [
+    "可以理解为：有印章、凭证在手，象征权柄、资质与保障；得本家正印为贵。",
+    [
+      [
+        "《三命通会》卷三·论正印",
+        "生逢正印，必拜玉堂。"
+      ],
+      [
+        "《三命通会》卷三·论正印",
+        "主人重厚魁梧，功名昭著。"
+      ]
+    ]
+  ],
+  德秀: [
+    "可以理解为：天资聪明、性情温厚，为人有德行，遇事能化凶为吉。",
+    [
+      [
+        "《三命通会》卷三·论德秀",
+        "凡人命中得此德秀，无破冲克压者，赋性聪明，温厚和气。若遇学堂，更带财官，主贵。冲克减力。"
+      ]
+    ]
+  ],
+  天德: [
+    "可以理解为：一生中重大的灾厄每每有人或事出面化解，属于逢凶化吉一类。",
+    [
+      [
+        "《续编星命总括新集》卷二·天德贵",
+        "如此官、威二德，命之难遇也。"
+      ],
+      [
+        "《三命通会》卷三·论天月德",
+        "夫德者，利物济人、掩凶作善之谓也。"
+      ],
+      [
+        "《三命通会》卷三·论天月德（引阎东叟）",
+        "贵神在位，诸煞伏藏；二德扶持，众凶解散。"
+      ]
+    ]
+  ],
+  月德: [
+    "可以理解为：心胸宽厚、得人望，危难中常有转机。",
+    [
+      [
+        "《三命通会》卷三·论天月德",
+        "盖日月照临之宫，凡天曜地煞，尽可制服，故可回凶作吉。"
+      ]
+    ]
+  ],
+  月德合: [
+    "可以理解为：与月德同气相求，福气稍减而同样能逢凶化吉。",
+    []
+  ],
+  天赦日: [
+    "可以理解为：犯过错而能得到宽宥，一生少受官非缠身之苦。",
+    []
+  ],
+  天喜: [
+    "可以理解为：喜事临门，婚姻、添丁、升迁等好事容易应在此柱所主的年限。",
+    [
+      [
+        "《三命通会》卷三·论天月德",
+        "有天喜神，春戊，夏丑，秋辰、冬未，遇者主欢欣。"
+      ]
+    ]
+  ],
+  天上三奇: [
+    "可以理解为：天资与际遇都超出常人，古书视为上等格局。",
+    [
+      [
+        "《三命通会》卷三·论三奇",
+        "奇者，异也。"
+      ],
+      [
+        "《续编星命总括新集》卷五·三奇贵",
+        "三奇之法但欲五行清秀，支元应格，更得顺而不逆者，富贵十常八九矣。"
+      ]
+    ]
+  ],
+  地下三奇: [
+    "可以理解为：根基深厚、才华内敛，得贵人扶持而显达。",
+    [
+      [
+        "《三命通会》卷三·论三奇",
+        "若甲戊庚亦以为天上三奇，以甲戊庚俱临丑未，乃贵人家在斗牛之次，出乎井鬼之舍，先后天起贵而三干适临之，与别干不同，其理亦通。"
+      ]
+    ]
+  ],
+  建禄: [
+    "可以理解为：靠自身能力与职守安身立命，衣食自足，不依赖他人。",
+    [
+      [
+        "《三命通会》卷三·论十干禄",
+        "禄，爵禄也，当得势而享，乃谓之禄。"
+      ],
+      [
+        "《三车一览》卷四·论十干禄",
+        "凡命中有禄，惟嫌于无气，怕衰绝，最不要犯冲，谓之破禄。"
+      ],
+      [
+        "《续编星命总括新集》卷四·贵禄",
+        "值正禄者，四柱清秀，食禄大贵之人也，纵四柱驳杂，也不失为大富。"
+      ]
+    ]
+  ],
+  他柱见禄: [
+    "可以理解为：俸禄来自别处，收入与所从事的岗位不完全对应，身兼数职或另有来源。",
+    [
+      [
+        "《三命通会》卷三·总论禄马",
+        "禄为养命之源，"
+      ]
+    ]
+  ],
+  天厨禄: [
+    "可以理解为：口福好、饮食无忧，靠手艺、才艺或专业特长获得收入。",
+    [
+      [
+        "《三车一览》卷五·论天厨禄",
+        "此乃食神就见禄，是谓天厨禄也。"
+      ]
+    ]
+  ],
+  驿马: [
+    "可以理解为：因外出、调动、旅行、迁移而得到机会，越走动越有发展。",
+    [
+      [
+        "《三车一览》卷五·论驿马",
+        "驿马者，三命中发用，喜庆之神。"
+      ],
+      [
+        "《三命通会》卷三·论驿马",
+        "又驿马下生人，月日时支干得御策全，并克身者定贵。马前一辰为御，后一辰为策。"
+      ]
+    ]
+  ],
+  攀鞍: [
+    "可以理解为：出行有所凭借，外出、迁移时能有依靠与助力。",
+    [
+      [
+        "《三车一览》卷五·论攀鞍",
+        "鞍者，马之备也，常居马后一辰，"
+      ]
+    ]
+  ],
+  将星: [
+    "可以理解为：有决断力与指挥能力，在团体中处于能拿主意的位置。",
+    [
+      [
+        "《续编星命总括新集》卷三·将星贵",
+        "此贵在时上见之，不问贵贱，市贾、公吏、僧道皆有权，断非愚庸懦弱之人。"
+      ]
+    ]
+  ],
+  华盖: [
+    "可以理解为：性情孤高、有宗教、哲学或艺术方面的志趣，耐得住独处。",
+    [
+      [
+        "《三命统宗应天歌》卷三",
+        "华盖带鬼只利师巫，墓库逢华偏刑骨肉；有气乃缁黄之士，带权为朱紫之流。"
+      ]
+    ]
+  ],
+  羊刃: [
+    "可以理解为：性格刚强果断、敢作敢为，但也容易刚愎、冲动，须看是否与吉星同宫。",
+    [
+      [
+        "《三命通会》卷三·论羊刃",
+        "羊言刚也，刃者取宰割之义。"
+      ],
+      [
+        "《续编星命总括新集》卷六·羊刃杀",
+        "羊刃者，为杀中不可当之杀，切忌与亡神、劫杀相见，若见之，定主少年横死之兆。"
+      ],
+      [
+        "《续编星命总括新集》卷八·刃不欲刑",
+        "羊刃者，刚强难制之杀也。"
+      ]
+    ]
+  ],
+  飞刃: [
+    "可以理解为：羊刃的对宫，刚强之气外露，做事有冲劲，需防冲动误事。",
+    []
+  ],
+  亡神: [
+    "可以理解为：城府深、有心计，善于谋算；与吉星同宫可掌权，与凶煞并见则多是非。",
+    [
+      [
+        "《三命通会》卷三·论劫煞亡神",
+        "劫者，夺也，自外夺之之谓夺；亡者，失也，自内失之之谓亡。"
+      ],
+      [
+        "《续编星命总括新集》卷六·亡神杀",
+        "人命值之，若有官禄、正印而贵"
+      ],
+      [
+        "《续编星命总括新集》卷六·亡神杀",
+        "若五行驳杂、四柱无归，定知少年夭死。"
+      ]
+    ]
+  ],
+  劫杀: [
+    "可以理解为：竞争、夺取之力，落在生旺之处又得吉星扶，反主掌权进取；落在衰处则多破耗。",
+    [
+      [
+        "《三命通会》卷三·论劫煞亡神（引古歌）",
+        "人命值之，有五福吉神之类，劫杀更在生乡，位居人臣之表"
+      ],
+      [
+        "《续编星命总括新集》卷六·劫杀",
+        "劫杀居七杀之首，亡神居七杀之尾，首尾相见，谓之同恶相济，人命值之，定知尸首不全而终。"
+      ]
+    ]
+  ],
+  灾杀: [
+    "可以理解为：需防意外、血光之灾；若有福神相助，反主武权。",
+    [
+      [
+        "《三命通会》卷三·论灾煞",
+        "此煞主血光横死。在水火，防焚溺，金木杖刃，土坠落，瘟疫克身，大凶。若有福神相助，多是武权。"
+      ],
+      [
+        "《三命通会》卷三·论灾煞（引神白经）",
+        "灾煞畏乎克生处，却为祥。"
+      ]
+    ]
+  ],
+  空亡: [
+    "可以理解为：此柱所主之事多虚少实，名义上有、实际上难落实；吉星落空则减福，凶煞落空则减凶。",
+    [
+      [
+        "《三命通会》卷三·论空亡",
+        "盖有是位而无禄，曰空；有支而无干，曰亡。"
+      ],
+      [
+        "《续编星命总括新集》卷六·空亡杀",
+        "大凡此杀，是有声无形之杀也。"
+      ]
+    ]
+  ],
+  元辰: [
+    "可以理解为：易与亲近之人隔阂、事多波折，岁运遇到时须防动摇不安。",
+    [
+      [
+        "《三命通会》卷三·论元辰",
+        "元辰者，别而不合之名。"
+      ],
+      [
+        "《三命通会》卷三·论元辰",
+        "若岁运临之，如物当风，动摇颠倒，不得宁息。"
+      ],
+      [
+        "《续编星命总括新集》卷六·元辰杀",
+        "值之者，虽有禄、马、官星、科名、文馆，贵神之类，可尚两府之资，亦恐三十以前，难为及第。"
+      ]
+    ]
+  ],
+  孤辰: [
+    "可以理解为：性情独立、与六亲缘 分较淡，宜早培养自己的圈子。",
+    [
+      [
+        "《三命通会》卷三·论孤辰寡宿",
+        "老而无夫曰寡，幼而无父曰孤，此其义也。"
+      ],
+      [
+        "《三命通会》卷三·论孤辰寡宿（引三车）",
+        "是取母绝为孤辰，夫墓、妻墓为寡宿，其义尤切。"
+      ]
+    ]
+  ],
+  寡宿: [
+    "可以理解为：感情、婚姻上易有孤独之感，宜多主动经营亲密关系。",
+    [
+      [
+        "《三命通会》卷三·论孤辰寡宿",
+        "人命犯此星辰，则孤寡如是。"
+      ]
+    ]
+  ],
+  六厄: [
+    "可以理解为：做事易遇阻力、进展不顺，多一分耐心与准备便可渡过。",
+    [
+      [
+        "《三命通会》卷三·论六厄",
+        "厄者，遭乎难者也，常居马前一辰，劫后二辰，死而不生谓之厄。"
+      ],
+      [
+        "《三命通会》卷三·论六厄（引壶中子）",
+        "六厄为剥官之煞，李广不封侯是也。"
+      ],
+      [
+        "《续编星命总括新集》卷七·六厄杀",
+        "帝座值之，交朋上下有随身害也，而况于父母兄弟乎。"
+      ]
+    ]
+  ],
+  勾煞: [
+    "可以理解为：易被事务牵连、口舌纠纷缠身；身强能制煞者，反主掌刑法之任。",
+    [
+      [
+        "《三命通会》卷三·论勾绞",
+        "勾者，牵连之义；绞者，羁绊之名，二煞尝相对冲，亦"
+      ],
+      [
+        "《三命通会》卷三·论勾绞",
+        "大抵此煞，凡命遇之，身若克煞，多心路计巧，主掌刑法之任；或为将帅，专地诛戮。"
+      ]
+    ]
+  ],
+  绞煞: [
+    "可以理解为：易受人情羁绊、办事受阻，与勾煞同看。",
+    [
+      [
+        "《三命通会》卷三·论勾绞",
+        "值两位全者，灾重，一位者轻。又云：有鬼则灾重，无鬼则灾轻。"
+      ],
+      [
+        "《续编星命总括新集》卷七·勾繫杀",
+        "值此杀者，二位全见是也，虽富有之家，平生多思多虑，日夜烦恼。"
+      ]
+    ]
+  ],
+  天罗: [
+    "可以理解为：如身处罗网，做事受牵制；男命尤须防因人受限。",
+    [
+      [
+        "《三命通会》卷三·论天罗地网",
+        "罗网之说，其义甚明。"
+      ],
+      [
+        "《三命通会》卷三·论天罗地网（引壶中子）",
+        "龙蛇混杂，偏不利于辰生；猪犬侵凌，但独嫌于亥字。"
+      ]
+    ]
+  ],
+  地网: [
+    "可以理解为：如身处罗网，做事受牵制；女命尤须防因人受限。",
+    [
+      [
+        "《三命通会》卷三·论天罗地网",
+        "是男怕天罗，女怕地网。"
+      ]
+    ]
+  ],
+  咸池: [
+    "可以理解为：人缘、异性缘好，有艺术气质；也须防因酒色、感情而生是非。",
+    [
+      [
+        "《续编星命总括新集》卷七·桃花杀",
+        "值之者，男人主淫欲花酒，女人则不媒自嫁。"
+      ],
+      [
+        "《续编星命总括新集》卷七·桃花杀",
+        "有此杀，犯三刑定因酒色犯刑，又忌羊刃在四柱，定主酒色中丧命。"
+      ]
+    ]
+  ],
+  红艳煞: [
+    "可以理解为：容貌、风度出众，感情丰富，需在感情上多一分自持。",
+    []
+  ],
+  阴阳差错: [
+    "可以理解为：婚姻、合作中易有阴差阳错的误会与波折，宜多沟通、晚婚为宜。",
+    [
+      [
+        "《三命通会》卷三·总论诸神煞",
+        "阴阳差错煞。"
+      ]
+    ]
+  ],
+  孤鸾煞: [
+    "可以理解为：婚姻感情上易有孤独之感，宜多经营伴侣关系。",
+    [
+      [
+        "《三命通会》卷三·总论诸神煞",
+        "木火逢蛇大不祥，金猪何必强猖狂；土猴木虎夫何在，时对孤"
+      ]
+    ]
+  ],
+  八专: [
+    "可以理解为：相貌、才情出众，感情丰富，需在感情上自持；与禄旺同论又主聪明少病。",
+    []
+  ],
+  丧门: [
+    "可以理解为：易遇丧葬、吊问之事，或心情低落；与吉星同宫则减轻。",
+    []
+  ],
+  吊客: [
+    "可以理解为：易遇丧葬、吊问之事，或心情低落；与吉星同宫则减轻。",
+    [
+      [
+        "《续编星命总括新集》卷七·天弔杀",
+        "大凡此杀，以人元死绝处推之，万不失一。"
+      ]
+    ]
+  ],
+  病符煞: [
+    "可以理解为：须留意健康、旧疾，岁运逢之宜及早调养。",
+    []
+  ],
+  死符煞: [
+    "可以理解为：岁运逢之宜谨慎行事，避免冒险。",
+    []
+  ],
+  官符煞: [
+    "可以理解为：须防口舌、文书、官非方面的小麻烦，行事守规矩即可化解。",
+    []
+  ],
+  吞陷煞: [
+    "可以理解为：做事易被牵绊、有始无终，宜量力而行。",
+    [
+      [
+        "《三命通会》卷三·总论诸神煞",
+        "凡人若值临时日，三合为灾仔细详。"
+      ]
+    ]
+  ],
+  墓煞: [
+    "可以理解为：与田宅、祖业、迁葬等事相关，宜留意家宅变迁。",
+    []
+  ],
+  天火煞: [
+    "可以理解为：须防火患、烫伤等意外，家中用电用火多加小心。",
+    [
+      [
+        "《三命通会》卷三·总论诸神煞",
+        "此煞取寅午戌全而天干有丙丁五位中全不见水者是，有水则非。"
+      ]
+    ]
+  ],
+  自缢煞: [
+    "可以理解为：易钻牛角尖、精神压力重，遇事宜找人倾诉，勿独力硬撑。",
+    [
+      [
+        "《三命通会》卷三·总论诸神煞",
+        "此煞取五行反系处，如戌人巳，巳人戌，辰人亥，亥人辰，寅人未，未人寅，卯人申，申人卯，午人丑，丑人午，子人酉，酉人子是也。"
+      ],
+      [
+        "《三命通会》卷三·总论诸神煞",
+        "大忌相克，天元是墓，更有天中、官符、大耗者，定凶。"
+      ]
+    ]
+  ]
+};
+function ssMore(name) { const k = Object.keys(SS_MORE).find(k => name.startsWith(k)); return k ? SS_MORE[k] : null; }
 function ssBox(pname, k) {
   const r = S.chart, i = LM.PI.indexOf(pname), p = i >= 0 ? r.pillars[i] : S.yunP[pname], list = i >= 0 ? r.shensha.filter(s => s.i === i) : S.yunSS[pname], s = list[k];
   // 空亡状态：神煞所在柱的地支，是否落在他柱旬空；本柱旬空又是什么
@@ -9555,38 +10563,279 @@ function ssBox(pname, k) {
   <div class="sec">为什么在这一柱</div><p>${paint(s.why)}</p>
   <div class="sec">取法</div><p>${paint(s.rule)}</p>
   <div class="sec">原文 · ${s.src}</div><p class="q">${paint(s.quote)}</p>
-  ${ssMean(s.name) ? `<div class="sec">古义</div><p>${ssMean(s.name)}</p>` : ''}`);
+  ${ssMean(s.name) ? `<div class="sec">古义</div><p>${ssMean(s.name)}</p>` : ''}
+  ${(() => { const m = ssMore(s.name); if (!m) return ''; return (m[1].length ? `<div class="sec">诸书论断</div>${m[1].map(c => `<div class="ss-cr"><div class="ss-cs">${c[0]}</div><p class="q">「${paint(c[1])}」</p></div>`).join('')}` : '') + `<div class="sec">今人取象</div><p>${m[0]}<span class="small">（今人归纳，不是古书原文）</span></p>`; })()}`);
 }
 
 // ---- 三级：神煞 ----
 function renderSS() {
-  const r = S.chart, P = r.pillars;
-  document.getElementById('v-ss').innerHTML = `<h1 style="font-size:32px">神煞</h1><p class="lead">${r.name || ''}　${paint(P.map(p => p.g + p.z).join('　'))}　按柱列出，点击任一条看取法、原文与空亡状态。</p>` + LM.PI.map((n, i) => { const l = r.shensha.filter(s => s.i === i); return `<h2>${n}柱　${paint(P[i].g + P[i].z)}</h2>` + (l.length ? l.map((s, k) => `<div class="ss-item" onclick="ssBox('${n}',${k})"><div class="t">${s.name}</div><div class="w">${paint(s.why)}</div><div class="small">取法：${paint(s.rule)}</div></div>`).join('') : '<p class="small">此柱无所收神煞。</p>'); }).join('') + (S.yunSS ? `<h2>当前大运与流年</h2>${Object.keys(S.yunP).map(nm => { const l = S.yunSS[nm]; const p = S.yunP[nm]; return `<h3>${nm}　${paint(p.g + p.z)}</h3>` + (l.length ? l.map((s, k) => `<div class="ss-item" onclick="ssBox('${nm}',${k})"><div class="t">${s.name}</div><div class="w">${paint(s.why)}</div><div class="small">取法：${paint(s.rule)}</div></div>`).join('') : '<p class="small">无所收神煞。</p>'); }).join('')}` : '');
+  const r = S.chart, P = r.pillars, top = S.ssTop || 0;
+  const list = i => r.shensha.filter(s => s.i === i);
+  const card = i => { const l = list(i); return `<div class="ss-card"><div class="h"><span class="t">${LM.PI[i]}柱　${paint(P[i].g + P[i].z, true)}</span><span class="n">${l.length} 条神煞 · 点击查看取法与原文</span></div>` + (l.length ? l.map((s, k) => `<div class="it" onclick="ssBox('${LM.PI[i]}',${k})"><div class="t">${s.name}</div><div class="w">${paint(s.why)}</div></div>`).join('') : '<p class="small" style="margin:6px 0 0">此柱无所收神煞。</p>') + '</div>'; };
+  // 堆叠：当前柱在最上层；其余各柱按年→月→日→时顺序在后方露出页脚，点击页脚即提到最上层
+  const order = [0, 1, 2, 3].filter(i => i !== top).sort((a, b) => ((a - top + 4) % 4) - ((b - top + 4) % 4));
+  const under = order.map((i, k) => `<div class="ss-under" style="top:calc(100% + ${k * 36}px);left:${(k + 1) * 14}px;right:${(k + 1) * 14}px;z-index:${3 - k}" onclick="ssTop(${i})"><b>${LM.PI[i]}柱</b>${paint(P[i].g + P[i].z)}　${list(i).length} 条</div>`).join('');
+  const tabs = `<div class="ss-tabs">${LM.PI.map((n, i) => `<span class="${i === top ? 'on' : ''}" onclick="ssTop(${i})">${n}柱 ${paint(P[i].g + P[i].z)}</span>`).join('')}</div>`;
+  // 岁运（大运、流年、流月、流日）也叠成一叠，模式与四柱相同
+  const YN = S.yunSS ? Object.keys(S.yunP) : [], yTop = Math.min(S.yunTop || 0, Math.max(YN.length - 1, 0));
+  const yList = nm => S.yunSS[nm] || [], item = (nm, x, k) => `<div class="it" onclick="ssBox('${nm}',${k})"><div class="t">${x.name}</div><div class="w">${paint(x.why)}</div></div>`;
+  const yCard = nm => { const l = yList(nm), q = S.yunP[nm]; return `<div class="ss-card"><div class="h"><span class="t">${nm}　${paint(q.g + q.z)}</span><span class="n">${q.sub ? q.sub + ' · ' : ''}${l.length} 条神煞 · 点击查看取法与原文</span></div>` + (l.length ? l.map((x, k) => item(nm, x, k)).join('') : '<p class="small" style="margin:6px 0 0">此柱无所收神煞。</p>') + '</div>'; };
+  const yOrder = YN.filter((_, i) => i !== yTop).sort((a, b) => ((YN.indexOf(a) - yTop + YN.length) % YN.length) - ((YN.indexOf(b) - yTop + YN.length) % YN.length));
+  const yUnder = yOrder.map((nm, k) => `<div class="ss-under" style="top:calc(100% + ${k * 36}px);left:${(k + 1) * 14}px;right:${(k + 1) * 14}px;z-index:${3 - k}" onclick="ssYunTop(${YN.indexOf(nm)})"><b>${nm}</b>${paint(S.yunP[nm].g + S.yunP[nm].z)}　${yList(nm).length} 条</div>`).join('');
+  const yTabs = `<div class="ss-tabs">${YN.map((nm, i) => `<span class="${i === yTop ? 'on' : ''}" onclick="ssYunTop(${i})">${nm} ${paint(S.yunP[nm].g + S.yunP[nm].z)}</span>`).join('')}</div>`;
+  const yun = YN.length ? `<h2>当前大运与流年</h2><p class="lead" style="margin-bottom:12px">大运、流年${YN.length > 2 ? '、' + YN.slice(2).join('、') : ''}也叠成一叠，点击页脚或标签切换。</p>${yTabs}<div class="ss-stack" style="margin-bottom:40px">${yCard(YN[yTop])}${yUnder}</div>` : '';
+  document.getElementById('v-ss').innerHTML = `<h1 style="font-size:32px">神煞</h1><p class="lead">${r.name || ''}　${r.gender === '男' ? '乾造' : '坤造'}　${paint(P.map(p => p.g + p.z).join('　'))}　四柱叠成一叠，点击下方露出的页脚或上方标签切换柱位。</p>${tabs}<div class="ss-stack">${card(top)}${under}</div>${yun}`;
 }
+function ssYunTop(i) { S.yunTop = i; renderSS(); }
+function ssTop(i) { S.ssTop = i; renderSS(); }
 // ---- 四级：宫位和六亲（年为本、日为主；只列所主，不作断语） ----
 // 宫位、所主、所主之人依《三命法学习手册》表01-1（本主与四柱的归属）、表12-1（太岁刑冲压害各柱的应法）；
 // 天干为尊、地支为卑所应之事依表08-1（岁运三层不利的应法）。手册未载的类象不补。
 const KIN = [
-  { gong: '本', zhu: '根基、祖业、出身', ren: '父母、自身', sui: '' },
-  { gong: '从本', zhu: '父母', ren: '兄弟、僚友', sui: '早岁' },
-  { gong: '主', zhu: '自身、妻宫', ren: '妻妾、自身', sui: '' },
-  { gong: '从主', zhu: '子息', ren: '子孙', sui: '晚岁' },
+  { gong: '本', zhu: '根基、祖业、出身', ren: '父母、自身', sui: '初主　约二十岁前', ju: '祖上、祖业；父母宫' },
+  { gong: '从本', zhu: '父母、早岁', ren: '兄弟、僚友', sui: '早岁　与初主同期', ju: '父母、兄弟、门户' },
+  { gong: '主', zhu: '自身、妻宫', ren: '妻妾、自身', sui: '中主　约二十一至五十岁', ju: '己身（日干）、妻妾（日支）' },
+  { gong: '从主', zhu: '子息、晚岁', ren: '子孙', sui: '晚岁　末主，约五十岁后', ju: '子息' },
 ];
+// ---- 格局页：只列出本盘入格者，点击胶囊展开判定原则、入格缘由与原文 ----
+const GE_GROUPS = ['官禄十贵门', '禄马印绶门', '印命奇马食库', '贵贱格例门', '兰台妙选贵格', '应天歌格局', '三命通会格局'];
+function renderGe() {
+  const r = S.chart, P = r.pillars, all = LM.geJu(S.chart); S.ge = all;
+  const zheng = all.filter(x => !x.cong), cong = all.filter(x => x.cong);
+  const mini = x => `<div class="ge-mini">${P.map((p, i) => `<span class="gm${x.pos && x.pos.includes(i) ? ' on' : ''}"><small>${p.name}</small><b>${paint(p.g + p.z)}</b></span>`).join('')}${x.pos && x.pos.includes(4) ? `<span class="gm on"><small>胎元</small><b>${paint(r.taiYuan)}</b></span>` : ''}</div>`;
+  const sec = (t, body, cls) => body ? `<div class="gs${cls ? ' ' + cls : ''}"><div class="gt">${t}</div><div class="gb">${body}</div></div>` : '';
+  const card = x => {
+    const m = geMore(x), st = (x.status || '').replace(/^从格·?/, '');
+    return `<article class="ge-card${x.cong ? ' cong' : ''}">
+      <header class="gc-hd"><div class="gc-t"><h3>${x.name}</h3>${x.cong ? '<span class="gc-tag tg-cong">从格</span>' : ''}${st ? `<span class="gc-tag">${st}</span>` : ''}</div><div class="gc-meta"><span>${x.at}</span><span>${x.src}</span></div></header>
+      <div class="gc-mini">${mini(x)}<p class="gc-note">${x.cong ? '高亮为此格所借用的柱位。同格而柱位不在正位，力量减等。' : '高亮为成格所在的柱位。'}</p></div>
+      <div class="gc-body">
+        ${sec('本盘何以成格', paint(x.why))}
+        ${x.judge ? sec('原文断语', paint(x.judge), 'judge') : ''}
+        ${m.map ? sec('映射现实', m.map) : ''}
+        ${m.ex ? sec('古书命例', m.ex) : ''}
+        ${sec('原文', `<p class="q">「${paint(x.quote)}」</p>`)}
+        <details class="gc-more"><summary>判定原则与他书互证</summary>${sec('判定原则', x.rule)}${m.cross.length ? sec('他书互证', m.cross.map(c => `<div class="cr"><div class="cs">${c[0]}</div><p class="q">「${paint(c[1])}」</p>${c[2] ? `<p class="cn">${c[2]}</p>` : ''}</div>`).join('')) : sec('他书互证', '<p class="small">此项暂未在其他各书中找到同条记载，所据只此一书。</p>')}</details>
+      </div></article>`;
+  };
+  let html = `<h1 style="font-size:32px">格局</h1><p class="lead">以年干为命主、日为君相、时为帝座，逐格核对《续编星命总括新集》诸贵格、《兰台妙选》上篇诸格、《应天歌》诸格与《三命通会》卷六诸格。只列本盘入格者：正位成格为正格；同格而柱位不在正位者为从格，借用成格、力量减等。</p>
+    <div class="ge-sum"><span>正格 <b>${zheng.length}</b></span><span class="${cong.length ? '' : 'off'}">从格 <b>${cong.length}</b></span></div>`;
+  if (!all.length) html += `<div class="card"><p style="margin:0">本盘未入任何格局。</p><p class="small" style="margin:6px 0 0">古书的贵格本就不是每个盘都有，未入格不等于命不好。</p></div>`;
+  GE_GROUPS.forEach(g => { const a = zheng.filter(x => x.group === g), b = cong.filter(x => x.group === g); if (!a.length && !b.length) return;
+    html += `<h2 class="ge-rt">${g}</h2>` + a.map(card).join('') + (b.length ? `<div class="ge-sub">从格</div>` + b.map(card).join('') : ''); });
+  document.getElementById('v-ge').innerHTML = html;
+}
+// ---- 格局补充：现实映射、他书互证、古书命例 ----
+// 每项为 [映射现实, 他书互证[[书, 引文, 取法说明]], 古书命例]。「可以理解为」起头的句子是今人归纳，不是原文；
+// 互证只引各书原文，取法不同或结论相反之处照实注明，不替古书调和。
+const GM = {
+  // —— 官禄十贵门 ——
+  '天官贵': ['官星的禄位落在日、时，是名分与职守都落在自己身上的象。可以理解为：有正当的职务与头衔，升迁走制度内的路子，在上司面前有面子。', [['《三车一览》卷四·论天官贵人', '论天官者，谓官星所居之地，以本旬遁得支元是也。如甲人以辛为官星，本旬遁得辛未，所以未为天官贵。', '取法不同：《三车一览》以本旬遁到官星之干支为准，《续编》以官星之禄支为准，所值柱位因此不同。']], ''],
+  '文馆贵': ['年命长生之位落在日、时，古称才调及第之人。可以理解为：读书考试顺遂，凭文才、学历进身，适合文字、研究、教育一类工作。', [['《三命通会》卷三·论学堂词馆', '金命见辛巳，金长生在巳，辛巳纳音又属金是也。……金命见壬申，金临官在申，壬申纳音又属金是也。', '取法不同：学堂、词馆以年命纳音取长生、临官之干支，《续编》文馆贵以年干取长生之位。']], ''],
+  '科名贵': ['科名位上日、时得旺、真、带禄。可以理解为：科甲出身的资格，对应今天的学历、资格考试与选拔；值「假」者多试方中，即屡试屡考而晚成。', [['《三命通会》卷三·论学堂词馆', '学堂词馆，主聪明、文章、科名。', '同以科名为言，而取法以纳音。']], ''],
+  '天德贵': ['天地福德之辰值于四柱，凶杀得之可以减轻。可以理解为：一生中重大的灾厄每每有人或事出面化解，属于逢凶化吉一类。', [['《三车一览》卷五·论天德贵人', '正丁二坤宫，三壬四辛同，五乾六是甲，七癸八艮宫，九丙十乙取，子巽必有功，丑庚寻月内，值者乃兴隆。', '取法不同：《三车一览》天德按月支取干支，《续编》天德贵按年干取支。'], ['《三车一览》卷五·论天德贵人（引阎东叟）', '贵神在位，诸杀伏藏，一德扶持，众凶皆散。凡人命中带凶杀得之，乃盖之，凶不甚也。又须要在日上见，方为的当。', '两书都强调日上见之最有力。']], ''],
+  '福星贵': ['福星所在之位值于月、日、时、胎。可以理解为：衣食无忧、少劳多获的福气，古人所谓「虽不贵显，亦为富足之命」。', [['《三车一览》卷五·论福星贵人', '遁得本旬中真食神者，斯谓之福星也。若遇之者，虽不贵显，亦为富足之命。', '取法不同：《三车一览》以本旬真食神为福星，《续编》以年干定福星之位。'], ['《三车一览》卷五·论天厨禄', '此乃食神就见禄，是谓天厨禄也。', '同主口食之福。']], ''],
+  '天乙贵': ['天乙贵人为诸贵人之首，所在之位要不落空亡、不见冲破。可以理解为：关键时候有人提携、解围，本人也多得上位者赏识。', [['《三车一览》卷四·论天乙贵人', '甲戊庚牛羊，乙己猴鼠乡，丙丁猪鸡位，壬癸兔蛇藏，六辛逢马虎，此是贵人方。十干临十位，不临魁与刚。', '取法相同（甲戊庚丑未、乙己子申……），《续编》再以所值柱的天干分真正、本家、恃势、自立、有气、虚名。'], ['《三车一览》卷四·论天乙贵人', '凡贵人所临之处，亦要有生旺无冲破，道理顺，不落空亡为佳。理愚歌曰：贵人或落空亡里，禄马背违如不值。', '《续编》以虚名、空亡为不入格，与此相合。']], '《三命通会》卷三举鲁公命：己亥、丙寅、乙酉、丁丑，亥酉隔位相间、天乙四字全，贵至宰相；但又注明「若酉月生，己禄到酉为败忌，虽四字全，必不至大贵」。'],
+  '将星贵': ['将星为三合局的中位，四柱遇之皆有权。可以理解为：有决断力与指挥能力，在团体中处于能拿主意的位置。', [['《三车一览》卷五·论将星华盖', '寅午戌生人，将星在午，华盖在戌；申子辰生人，将星在子，华盖在辰；亥卯未生人，将星在卯，华盖在未；巳酉丑生人，将星在酉，华盖在丑。', '取法完全相同。']], ''],
+  '华盖贵': ['华盖为三合局的库位。《续编》以为胸襟无恶、少见官灾。可以理解为：性情孤高、有宗教或艺术方面的志趣，耐得住独处。', [['《三车一览》卷五·论将星华盖', '华盖本为吉，凡人命中得之，多主孤寡，纵贵亦不免为孤独也，遇之多作僧道艺术论。壶中子云：华盖为术艺星。', '取法相同而侧重不同：《三车一览》重孤寡、术艺一面，《续编》重温和善良、少官灾一面。'], ['《三命统宗应天歌》卷三', '华盖带鬼只利师巫，墓库逢华偏刑骨肉；有气乃缁黄之士，带权为朱紫之流。', '应天歌分带鬼、带权两种情形，可补前两书之偏。']], ''],
+  '干合贵': ['年月两干或日时两干相合，地支又值贵人或禄神。可以理解为：与人相处和睦，素不相识的人也容易信任自己，合作缘好。', [['《三车一览》卷四·论十干禄', '禄最喜合，如甲禄在寅，命中得亥，虽非见禄，亦曰见禄也。', '《三车一览》说的是地支六合，《续编》干合贵说的是天干五合，都取「合」为贵。'], ['《三车一览》卷三', '男子忌合绝，女人忌合贵。', '提示：合也有忌讳，男命合到绝地、女命合去贵神反不为吉。']], ''],
+  '支德贵': ['日时或年月两支六合，所合在贵、禄、马、财之乡。可以理解为：自身所处的环境与资源能互相配合，日时相合者晚景尤其安稳。', [['《三车一览》卷三', '珞琭子云：是从无而立有，谓见不见之形也。……不见寅而见亥，谓之合禄；不见申而见巳，谓之合马；不见丑未而见子午，谓之合贵。经云：明合不如暗合，拱实不拱虚。', '同以支合取贵、禄、马；三车一览把合禄、合马、合贵叫作暗合，以为更妙。']], ''],
+  '贵禄': ['年干的禄神落在日、时，再由所值柱的天干分等级。可以理解为：俸禄、待遇落实在自己身上，是靠职守吃饭而不是靠机遇。', [['《五行精纪》卷十五·论禄（引林开五命）', '凡命的一位者为衣食，或多见，更五行相生者为贵；若遇死绝有刑者，作无官闲冗之辈，猥贱之人。', ''], ['《三车一览》卷四·论十干禄', '凡命中有禄，惟嫌于无气，怕衰绝，最不要犯冲，谓之破禄。……又嫌犯空亡。沈芝云：禄入空亡何所知，虚名虚誉是堪嗤。', '《续编》贵禄以破禄、空亡为不入格，与此相合。']], ''],
+  '官禄': ['官星之禄落于柱中。可以理解为：职务带来的稳定收入与地位，古时指职官的俸禄。', [['《五行精纪》卷十五·分十干禄气', '甲禄在寅，丑为禄库，卯为羊刃，申为破禄，余皆仿此。见丙寅为福星禄……甲寅谓之长生福星禄，大吉。', '五行精纪把禄按所配天干再分等，与《续编》按柱干分正、伏、旺、进的做法相通。']], ''],
+  '马贵': ['驿马之位值于柱中且带贵。可以理解为：因外出、调动、旅行而得到机会，越走动越有发展。', [['《三车一览》卷五·论驿马', '驿者，邮亭也，安也。马者，骏驷，有传受之气，有代劳之功。病处见子，谓之马也。', '取法相同（申子辰马在寅……）。'], ['《三命通会》卷三·论驿马', '又驿马下生人，月日时支干得御策全，并克身者定贵。马前一辰为御，后一辰为策。', '补马贵之外的附加条件：带御、带策更贵。']], ''],
+  // —— 禄马印绶门、印命奇马食库 ——
+  '朝元禄': ['时柱天干的禄正好朝向年支。可以理解为：晚岁的作为反哺根基，自己在晚年为家族、旧业增光。', [['《三车一览》卷四·论十干禄', '况命中有暗禄，有拱禄，得此更妙。暗禄，谓合禄也。拱禄，谓拱于中也。', '朝元禄是禄的另一种「不见而见」的方式。'], ['《五行精纪》卷十五·论禄【干支合禄格】（引八字金书）', '甲禄在寅，见甲寅、己亥；乙禄在卯，见乙卯、庚戌；丙戊禄在巳，见辛巳、丙申……凡值此主官职崇重，台辅之命。', '取法不同：此以日、时干支自合其禄为言。']], ''],
+  '天雄贵禄': ['年干以月、日之干为官，月日之禄又归于时，时禄又朝年，禄气循环。可以理解为：职务、收入、地位互相支撑成环，一生的贵气有始有终。', [['《五行精纪》卷十七·并论禄马（引珞琭子）', '背禄逐马，守穷途而悽惶；禄马同乡，不三台而八座。', '同言禄之贵，此重在禄马并见。']], ''],
+  '印贵': ['五行正印之干支落在日、时，再配年命三元。可以理解为：有印章、凭证在手，是权柄、资质与保障的象征，天印主贵、寿印主寿、财印主富。', [['《三命通会》卷三·论正印', '正印者，乃五行之正库。金命见乙丑，木癸未，火甲戌，水土壬辰丙辰。', '取法相同，但三命通会以年命纳音为准，不限定在日、时。']], ''],
+  '命印贵': ['年干的五方正印落在日、时。可以理解为：一生有所凭依，做事名正言顺。', [['《三命通会》卷三·论正印', '正印者，乃五行之正库。', '取法不同：命印贵以年干配五方正印（甲辛巳、乙庚寅……），与五行正印并非一表。']], ''],
+  '三奇贵': ['乙丙丁、甲戊庚、辛壬癸三奇顺布。可以理解为：天资与际遇都超出常人，古人视为「富贵十常八九」的上等格局。', [['《三命通会》卷三·论三奇', '奇者，异也，谓物以贵为奇也。……甲戊庚俱临丑未，乃贵人家。', '取法不同：三命通会的三奇顺布只论年月日时四干，《续编》把胎元也算在内，并要求支元应格。']], ''],
+  '食神贵': ['年干所生之干见于月、日、时、胎，且是顺食。可以理解为：性情宽和、口福好、生计从容，是享福之命。', [['《五行精纪》卷三·十干发用定数', '不拘十干为头（但是十干皆为一数），二损三食四杂求（二损气，三食神，四杂神），见五便为财神用。', '十干发用以数论食神、财神，与《续编》食神贵同以年干所生为食。'], ['《三车一览》卷五·论福星贵人', '遁得本旬中真食神者，斯谓之福星也。', '取法不同：此以本旬遁得的食神为福星。']], ''],
+  '库贵': ['禄库、财库之支值于柱中。可以理解为：积蓄丰厚、家资有库，钱财能存得住。', [['《三命通会》卷三·论正印', '正印者，乃五行之正库。', '五行正库即财库之一说。'], ['《三命通会》卷六·日坐天财', '财入库时多谷帛，家豪金物积成堆。', '同以库为富。']], ''],
+  // —— 贵贱格例门（卷八） ——
+  '青云得路': ['日干的禄落在时柱。可以理解为：起步未必早，但路越走越宽，晚岁有台阶可上。', [['《三命统宗应天歌》卷二', '贵人禄马事非虚，日上须兼帝座居。', '同以禄、贵归于日、时（帝座）为上。']], ''],
+  '马头带剑': ['驿马之位上带纳音克身之剑，且须在时柱。可以理解为：在外掌生杀之权，古指带兵、执法、技术性的权威。', [['《三命通会》卷三·论驿马', '又驿马下生人，月日时支干得御策全，并克身者定贵。', '驿马须克身（纳音克年命）方贵，与马头带剑同一取意。'], ['《三命统宗应天歌》卷一', '禄马贵人克入谓之克身，则主其人荣贵也。', '']], ''],
+  '天元一字': ['四柱天干同一字。可以理解为：心气专一、一门心思走到底，纯粹者极贵。', [['《三命通会》卷六', '天元一气，乃四壬寅，四辛卯，四庚辰，四己巳，四戊午，四丁未，四丙申，四乙酉，四甲戌，四癸亥是也。', '天元一气要求干支全同，天元一字只要求天干同，范围更宽。'], ['《三命统宗应天歌》卷二', '五行一字以皆然，须明次序。', '五行一字以纳音为准，三者可对看。']], ''],
+  '支辰一字': ['四柱地支同一字。可以理解为：根基厚实而集中，纯粹者大贵，驳杂者大富。', [], ''],
+  '合神一字': ['四柱地支是六合的一对且各占两位。可以理解为：内外协调、阴阳相配，富贵两全。', [['《三车一览》卷三', '明合不如暗合，拱实不拱虚。', '同以地支之合为吉。']], ''],
+  '主本相生': ['年柱（本）与日柱（主）纳音相生。可以理解为：自身与家底、出身互相滋养，一生不愁不恼。', [['《兰台妙选》上篇', '年为本，日为主。', '本主二字所出。'], ['《三命统宗应天歌》卷一', '三命以日为妻宫……三命以时为帝座，则为子息宫也。', '']], ''],
+  '君臣相济': ['日支与时支相合或会，时又为日之贵人、禄。可以理解为：自身与晚岁、子息一代相互成全。', [['《兰台妙选》上篇', '年为本，日为主。', ''], ['《三命统宗应天歌》卷一', '三命以日为妻宫……三命以时为帝座，则为子息宫也。', '日为臣、时为君，是《续编》的说法。']], ''],
+  '主本相应': ['年柱与日柱干支相同，时柱不相冲刑。可以理解为：中年所成与出身根基相呼应，一生前后一贯。', [['《兰台妙选》上篇', '年为本，日为主。', '']], ''],
+  '儿孙同类': ['年干与时干同类。可以理解为：祖辈与晚辈一脉相承，家风延续。', [['《兰台妙选》上篇', '年为本，日为主。', '年、时为首尾两端。']], ''],
+  '纯阳不杂': ['四柱干支皆阳。可以理解为：性情光明磊落、行事果断；五行驳杂则只是富人。', [['《三命通会》卷三·论禄（引古命书）', '甲子见丙寅，庚午见壬申，此虽禄马同乡，殊不知甲子乃一阳，乙丑二阳，丙寅三阳，纯阳无阴也……此二者谓之孤孀，禄马虽同乡，亦不吉。', '结论相反：三命通会论孤孀，以纯阳无阴为不吉；《续编》以纯阳不杂为格。两说并存，看五行有无取处。']], ''],
+  '纯阴不杂': ['四柱干支皆阴。可以理解为：性情沉静坚韧，古称多出武贵；五行全无所取也不失为富。', [['《三命通会》卷三·论禄（引古命书）', '庚午乃一阴，辛未二阴，壬申三阴，纯阴无阳也……此二者谓之孤孀，禄马虽同乡，亦不吉。', '结论相反，与纯阳不杂同。']], ''],
+  '四孟格': ['四柱地支寅巳申亥全。可以理解为：四季之始，有开创之气，五行清秀则贵。', [], ''],
+  '四仲格': ['四柱地支子午卯酉全，又称四极。可以理解为：四正之位齐备，气象宏大。', [['《三命统宗应天歌》卷一', '子午卯酉之地支为四极，天干纯阳谓甲庚丙壬也，此四地支更遇此四天干必主男如崔护觅水，女如杨妃幸君也。', '应天歌称四极，与地纪四极同格异名。']], ''],
+  '四季格': ['四柱地支辰戌丑未全。可以理解为：四库齐备，厚实聚财。', [], ''],
+  '化鬼为官': ['克年命纳音的「鬼」，因柱中配置而化为官。可以理解为：压力与对手反而变成推动自己的力量。', [['《三车一览》卷五·论劫杀', '若杀逢生旺，加以吉神相助，五行有气，当作吉论。又有杀中藏贵，当作权论也。', '杀可化为权、贵，是禄命法通例。'], ['《三命统宗应天歌》卷一', '人命都来字八个，亡神劫杀皆为祸；若逢禄贵及长生，变杀为权声誉播。', '']], ''],
+  '属数': ['年干与年命纳音在三合局中同属本家或财。可以理解为：五行之数相合，气象纯粹。', [['《五行精纪》卷三·十干发用定数', '不拘十干为头（但是十干皆为一数），二损三食四杂求。', '同以干支之数论命。']], ''],
+  '纯阳属': ['四柱阳干配阳支。可以理解为：阳气纯粹，享福富贵，凶煞不为害。', [], ''],
+  '纯阴属': ['四柱阴干配阴支。可以理解为：阴气纯粹，六神藏而不为害，同为享福之命。', [], ''],
+  // —— 兰台妙选 ——
+  '蚌珠照月': ['甲子、乙丑蚌蛤见己未月宫。可以理解为：才能得遇赏识它的场合，物有所值。', [], ''],
+  '金马嘶风': ['庚午、甲午金马见巳时。可以理解为：得其时势，一鸣而止。', [], ''],
+  '龙跃天门': ['壬辰龙得癸亥天门。可以理解为：由低处一举跃入高处，社会地位显著上升。', [], ''],
+  '剑气冲牛斗': ['壬申、癸酉宝剑得丑。可以理解为：才能终为人所识。', [], ''],
+  '苍松冬秀': ['庚寅、辛卯松柏生在冬季。可以理解为：愈是逆境愈显节操，晚岁犹盛。', [], ''],
+  '丹桂秋香': ['己未生于申酉戌月。可以理解为：生逢其时，才华在最合适的季节绽放。', [], ''],
+  '子归母腹': ['本命纳音的长生宫或胎宫见生我者。可以理解为：晚年回归根基、有所依养，与父母缘深。', [['《三命统宗应天歌》卷三', '戊己得之为人诚实，丙丁值此穷气夭贫，甲乙宝库中，庚辛乃子归母腹。', '取法不同：应天歌以年干庚辛为子归母腹，兰台妙选以纳音论母子（生我者为母），两说不混用。'], ['《三命统宗应天歌》卷三', '庚辛得之，谓之子归母腹，必主为人奸狡也。', '结论相反处：应天歌于此条下的断语偏贬。']], ''],
+  '水绕花堤': ['月日纳音木在内，年时纳音水在外。可以理解为：环境安稳、生活优裕，有滋养而无风浪。', [], ''],
+  '一旬中睦集和气': ['四柱同出一旬。可以理解为：一家一族同气连枝，四柱之间没有隔阂。', [['《三命统宗应天歌》卷二', '年月日时，共出一旬者是也。又为一旬包裹唤天格。四柱同旬而必贵，当辨吉凶。', '两书同格同名。']], ''],
+  // —— 应天歌格局 ——
+  '罗纹贵人': ['年干之贵人在时、日时之贵人朝年。可以理解为：一生首尾都有贵人照应，年少与晚岁各有人提携。', [['《三命通会》卷三·论天乙贵人', '凡生月日时遇天乙贵人相间四字全者，为极贵，如酉亥有丙丁之类。', '同以贵人分布四柱为贵。']], ''],
+  '自生带贵': ['纳音自坐长生之柱（甲申、己亥、丙寅、辛巳）又带年干之贵人、禄或马。可以理解为：根基自足又得外力，起点与机遇兼备。', [['《三车一览》卷五·论劫杀', '若杀逢生旺，加以吉神相助，五行有气，当作吉论。', '同以长生、吉神并见为吉。']], '应天歌卷一举史丞相：甲申、丙寅、辛巳，三柱皆自生，寅为甲之禄、马。'],
+  '变杀为权': ['自生之柱带亡神、劫杀，又逢禄贵长生。可以理解为：压力与风险反而成就权柄，适合竞争性强、风险高的位置。', [['《三车一览》卷五·论劫杀', '大抵见杀则未可便言其凶。……又有杀中藏贵，当作权论也。', '取法相同：杀遇禄贵长生则为权。']], ''],
+  '生处聚生': ['日时自生，年月纳音又长生于其支。可以理解为：处处得生机，声价一方，掌一方的权柄。', [['《五行精纪》卷三十四·论太岁（引三命提要）', '欲知人受福之年，须是大运在禄、长生、建库、驿马、马合、禄合、命合上。', '同以长生为受福之位。']], ''],
+  '四柱聚生': ['四柱纳音同属一行，又聚于该行之长生。可以理解为：五行纯粹而生机集中，格局清贵。', [], '应天歌卷一：壬寅、辛巳，杨恢为太史中大夫；命中二位亡神贵人皆自生于辛巳。'],
+  '聚生帝座': ['四柱纳音聚生于时支（帝座）。可以理解为：生机归于晚岁与子息，晚景与后嗣俱盛。', [], '应天歌卷一：乙酉见甲申，李班位华文待制；三水皆生于甲申，主官居阁职。'],
+  '五行一字': ['四柱纳音同属一行。可以理解为：性情、际遇前后一贯，纯粹则吉。', [['《三命通会》卷六', '天元一气，乃四壬寅，四辛卯……是也。', '取法不同：一以纳音，一以干支。']], ''],
+  '龙化鹏膊': ['年干之禄马与天乙贵人并在日、时。可以理解为：有文章志气，又得机遇提携，可致高位。', [['《五行精纪》卷十七·并论禄马（引珞琭子）', '禄马同乡，不三台而八座。', ''], ['《三命通会》卷三·论禄（引古命书）', '有孤孀禄马之说……纯阳无阴也……纯阴无阳也。此二者谓之孤孀，禄马虽同乡，亦不吉。', '注意：禄马同乡而干支纯阳或纯阴者，古书以为不吉。']], ''],
+  '死中得母': ['年命纳音在日、时支为死地，而该柱纳音生我。可以理解为：在最低处得到扶助，绝处翻身。', [['《三命通会》卷六·还魂借气', '五行自死绝而有救递相还者。如木绝在申，而遇甲申；金绝在寅，而遇戊寅之类。最吉。', '取法相同，名字不同。']], ''],
+  '绝处逢生': ['年命纳音在日、时支为绝地，而该柱纳音生我。可以理解为：看似无路之处有救应，大难之后有后福。', [['《三命通会》卷六·还魂借气', '五行自死绝而有救递相还者……最吉。', '']], ''],
+  '地纪四极': ['地支子午卯酉全备。可以理解为：四正之位齐备，气象堂皇，古书谓「命宫全带喜风光」。', [['《三命统宗应天歌》卷一', '子午卯酉之地支为四极，天干纯阳谓甲庚丙壬也。', '应天歌另有「天干纯阳」一项，卯酉只配阴干，四极全备时四干必不能全阳，故此处只以四极全备为准。']], ''],
+  // —— 三命通会格局 ——
+  '日贵': ['日干自坐天乙贵人。可以理解为：为人纯粹、有仁德、姿色出众而不傲物。', [['《三车一览》卷四·论天乙贵人', '甲戊庚牛羊，乙己猴鼠乡，丙丁猪鸡位，壬癸兔蛇藏，六辛逢马虎。', '贵人所在取法相同。']], ''],
+  '日德': ['五阳干日德之日。可以理解为：性格慈善、体貌魁梧、怜贫敬老，逢凶有救。', [], ''],
+  '魁罡': ['庚辰、壬辰、戊戌、庚戌四日。可以理解为：聪明果断、文章振发，发福非常而性刚。', [['《三车一览》卷四·论十干禄', '辰戌丑未为魁刚，名曰边鄙。丑未乃天乙贵人出入之门，魁刚乃恶地，禄元不寄。', '取法相反：禄命法以辰戌为魁刚恶地，禄元不寄；子平法以日值魁罡为格。两说并存。']], '三命通会卷六举张时佥事：庚午、丁亥、庚戌、戊寅。'],
+  '拱禄拱贵': ['日时同干，两支虚夹禄位或贵位。可以理解为：位置虽虚而气数已足，好比空着的席位终归有人来坐。', [['《三车一览》卷四·论十干禄', '况命中有暗禄，有拱禄，得此更妙。暗禄，谓合禄也。拱禄，谓拱于中也。', '拱禄之名两书皆有。'], ['《五行精纪》卷二十一·夹禄夹贵（引阎东叟书）', '甲人得卯、丑，乙人得寅、辰……为夹禄乡。', '夹禄、拱禄同义，五行精纪以年命取，三命通会以日时取。'], ['《五行精纪》卷二十一·禄贵夹扶（引沈芝《源髓》）', '盖戊禄在巳，夹在后，戊贵在未，夹在前也。', '']], ''],
+  '冲禄': ['日干之禄不在柱中，冲禄之支多见。可以理解为：虚实相生，缺什么反而有什么。', [['《三车一览》卷三', '是从无而立有，谓见不见之形也。', '同是「不见之形」一类取法。']], ''],
+  '六阴朝阳': ['辛日戊子时，取子中癸水合戊为财。可以理解为：以柔和的方式取得，晚岁安然。', [['《三车一览》卷三', '不见寅而见亥，谓之合禄；不见申而见巳，谓之合马。', '暗合取贵禄，与六阴朝阳合戊同意。']], ''],
+  '六乙鼠贵': ['乙日丙子时，子中癸水合戊为财。可以理解为：暗中有助力，不显山露水而有所得。', [['《三车一览》卷三', '经云：明合不如暗合，拱实不拱虚。', '']], ''],
+  '六壬趋艮': ['壬日甲寅时，暗合亥中壬禄。可以理解为：明处没有的，暗处有。', [['《三车一览》卷四·论十干禄', '况命中有暗禄……暗禄，谓合禄也。', '六壬趋艮即暗禄格。']], ''],
+  '六甲趋乾': ['甲日亥时，亥合出寅中甲禄。可以理解为：同样是暗禄，晚岁得禄。', [['《三车一览》卷四·论十干禄', '况命中有暗禄……得此更妙。', '']], ''],
+  '壬骑龙背': ['壬辰日，柱中辰多或得寅字。可以理解为：以众力冲起虚位上的财官。', [['《续编星命总括新集》卷三·五曰福星贵', '壬骑龙背喜非常。', '同名异实：续编以壬人福星在辰为「壬骑龙背」，三命通会以壬辰日取格。']], ''],
+  '子遥巳禄': ['甲子日甲子时，二子遥合巳中戊土为财。可以理解为：间接取得官禄。', [['《三车一览》卷三', '从无而立有，谓见不见之形也。', '']], ''],
+  '丑遥巳禄': ['辛、癸日多见丑，遥合巳中官星。可以理解为：以合取贵，不直接而得。', [['《三车一览》卷三', '明合不如暗合，拱实不拱虚。', '']], ''],
+  '虎午奔巳': ['辛、癸日见丑寅，刑合出巳中官星。可以理解为：借力而成。', [], ''],
+  '羊击猪蛇': ['辛未、癸未日，未合亥冲出巳中官星。可以理解为：以冲、合取官，贵气自远而至。', [], ''],
+  '子午双包': ['子午或双包。可以理解为：水火既济，居帝王所居之位。', [['《三命统宗应天歌》卷一', '子午卯酉之地支为四极。', '子午为四极之二。']], ''],
+  '禄元互换': ['两柱互换禄位。可以理解为：你有的正是我需要的，彼此互为禄位。', [['《五行精纪》卷十五·论禄【干支合禄格】（引八字金书）', '甲禄在寅，见甲寅、己亥；乙禄在卯，见乙卯、庚戌……凡值此主官职崇重，台辅之命。', '取法不同：此以干支自合其禄为言。']], ''],
+  '还魂借气': ['五行自死绝而有救递相还。可以理解为：在最低处得扶助。', [['《三命统宗应天歌》卷三', '死中得母绝逢生，富贵荣华别样新。', '取法相同，名字不同。']], ''],
+  '八专禄旺': ['甲寅、乙卯、庚申、辛酉四日自专禄旺。可以理解为：聪明有寿、平生少病。', [['《三命通会》卷三·总论诸神煞', '八专为淫慾之煞。', '同一组日辰：卷三作神煞论凶，卷六作格论禄旺，须与全局合看。']], ''],
+  '曲直': ['甲乙日得亥卯未或寅卯辰全。可以理解为：仁寿之格，性情仁厚而长寿。', [['《五行大义》卷二·论四时休王', '春则木王，火相，水休，金囚，土死。', '一行得气，即得时当旺之意。']], ''],
+  '炎上': ['丙丁日得寅午戌全。可以理解为：文明之象，热情而有文采。', [['《五行大义》卷二·论四时休王', '夏则火王，土相，木休，水囚，金死。', '']], ''],
+  '从革': ['庚辛日得巳酉丑全。可以理解为：刚健果决，宜武职、技术、法制。', [['《五行大义》卷二·论四时休王', '秋则金王，水相，土休，火囚，木死。', '']], ''],
+  '润下': ['壬癸日得申子辰或亥子丑全。可以理解为：智巧流动，宜外出、经商、奔波。', [['《五行大义》卷二·论四时休王', '冬则水王，木相，金休，土囚，火死。', '']], ''],
+  '稼穑': ['戊己日生于辰戌丑未月。可以理解为：厚重可信，适于经营产业。', [['《五行大义》卷二·论四时休王', '六月则土王，金相，火休，木囚，水死。', '']], ''],
+  '金白水清': ['金水成象而不杂土。可以理解为：文采秀发、思路清明，宜科第文职。', [['《三命通会》卷十·论金水象', '惟金水不杂，生于秋月最贵。如明神宗癸亥、辛酉、癸亥、辛酉，干支俱金水不杂……所谓金白水清，别无夹杂。', '']], '三命通会卷十：明神宗癸亥、辛酉、癸亥、辛酉，尊为天子。'],
+  '木火交辉': ['木火成象，柱无金水。可以理解为：通明之象，文章、名声俱显。', [], ''],
+  '财官双美': ['壬午、癸巳日自坐财官之禄。可以理解为：名与利同在一处。', [['《五行精纪》卷十七·并论禄马（引珞琭子）', '禄马同乡，不三台而八座。', '禄马同乡即财官双美的古名。']], ''],
+  '福德秀气': ['巳酉丑金局全而看所得之干。可以理解为：清秀而有福，宜文职、清要之职。', [['《三车一览》卷五·论劫杀', '又有杀中藏贵，当作权论也。', '']], ''],
+  '青龙伏形': ['甲乙日坐金局，身旺有托。可以理解为：得势而能伏藏，有靠山。', [], ''],
+  '白虎持势': ['庚辛日坐下财官印。可以理解为：得势，掌生杀之权。', [], ''],
+  '朱雀乘风': ['丙丁日坐下财官印。可以理解为：文采、口才得势。', [], ''],
+  '玄武当权': ['壬癸日坐下财官印。可以理解为：智谋得当权之位。', [], ''],
+  '勾陈得位': ['戊己日坐下财官印。可以理解为：稳重得位，宜守成。', [], ''],
+  '一气生成': ['四柱干支一气。可以理解为：纯粹专一。', [['《续编星命总括新集》卷八', '人命四柱值此，不问贵贱，定知一品之贵。', '续编天元一字、支辰一字可对看。']], ''],
+  '弃命从财': ['日干无根，满盘皆财。可以理解为：身不由己而顺从大势，随环境、财力雄厚的方面而富贵。', [['《三命统宗应天歌》卷一', '若逢禄贵及长生，变杀为权声誉播。', '禄命法以制化降伏杀为权，子平法于无可奈何时弃命从之；取径相反，可对看。']], ''],
+  '弃命从杀': ['日干无根，满盘皆煞。可以理解为：顺从强势一方，借势而贵；一旦自身得根反而生祸。', [['《三命统宗应天歌》卷一', '若逢禄贵及长生，变杀为权声誉播。', '']], '']  ,
+  // —— v0.21 补格 ——
+  '五行生旺': ['四柱纳音依序递相生，一路生旺。可以理解为：各阶段的境遇彼此滋养，上一段的积累成为下一段的根基，即使出身平常也能越走越顺。', [['《三命统宗应天歌》卷一', '若逢禄贵及长生，变杀为权声誉播。', '同以长生、生旺为福。']], ''],
+  '禄之环锁': ['四柱天干的禄位互相往来、不落空亡。可以理解为：名分与收入在各阶段之间互相衔接，一生不缺立足之地；再有驿马相助更好。', [['《五行精纪》卷十五·论禄（引林开五命）', '凡命的一位者为衣食，或多见，更五行相生者为贵；若遇死绝有刑者，作无官闲冗之辈，猥贱之人。', '多见禄且五行相生为贵，与禄之环锁同一取意。']], ''],
+  '自生自旺': ['四柱、胎元中有纳音自坐长生或帝旺的干支。可以理解为：根基自足，不必外求也能立得住；但若再见生旺太过，反而不佳。', [['《三车一览》卷二', '假如丙寅自生之火，又见生旺，则炎炎太燥，谓之火出木烬，灰飞烟灭，当用水熄其炎势。', '同一格局的限止条件：自生自旺而不再见生旺才好。']], ''],
+  '水火既济': ['火在上、水在下，上下相通。可以理解为：内外协调、冷热相济，做事既有热情又能沉稳。', [], ''],
+  '日月分秀': ['戊午太阳之位得亥子丑应格。可以理解为：所在的位置恰好有与之相配的环境，才能得以为用；借日柱成格者力量较轻。', [], ''],
+  '灯花拂剑': ['壬申、癸酉剑锋金得甲辰、乙巳覆灯火。可以理解为：锋芒之外另有温润的一面，刚中带柔，利于展示与表达。', [], ''],
+  '杨柳拖金': ['壬午、癸未杨柳木生于春天而得金。可以理解为：柔韧之中带着贵气，宜以人缘、才艺立身。', [], ''],
+  '蛇化青龙入天池': ['巳人得辰，更逢丙午、丁未天河水。可以理解为：由平凡的处境一跃而上，但仍须生逢其时，否则只是虚名。', [['《兰台妙选》上篇', '入格者佩印乘轩，及时者名登显位。', '入格仍须得时。']], ''],
+  '金白水清（纳音）': ['四柱纳音金水俱见，生于秋月。可以理解为：思路清明、文采出众，宜读书、文职。', [['《三命通会》卷十·论金水象', '惟金水不杂，生于秋月最贵。', '三命通会以干支正五行立论，此以纳音立论，口径不同。']], ''],
+  '文星': ['柱中见乙亥、丁巳。可以理解为：有文才、学问之名，利于读书、考试、著述。', [], '']
+};
+function geMore(x) {
+  const m = GM[x.name] || [];
+  return { map: m[0] || '', cross: m[1] || [], ex: m[2] || '' };
+}
+function geBox(i) {
+  const x = S.ge[i]; if (!x) return;
+  const m = geMore(x), srcs = [x.src].concat(m.cross.map(c => c[0].replace(/（.*$/, '')));
+  openModal(`<h4>${x.name}${x.status ? ` · ${x.status}` : ''}</h4><div class="sub">见于${x.at}</div>
+    <div class="ge-src">${srcs.filter((v, k, a) => a.indexOf(v) === k).map(v => `<span>${v}</span>`).join('')}</div>
+    <div class="ge-sec"><div class="t">判定原则</div><p>${x.rule}</p></div>
+    <div class="ge-sec"><div class="t">本盘何以入格</div><p>${paint(x.why)}</p></div>
+    ${x.judge ? `<div class="ge-sec"><div class="t">原文断语</div><p>${paint(x.judge)}</p></div>` : ''}
+    <div class="ge-sec"><div class="t">原文</div><p class="q">「${paint(x.quote)}」</p><p class="small" style="margin:4px 0 0">${x.src}</p></div>
+    ${m.map ? `<div class="ge-sec"><div class="t">映射现实</div><p>${m.map}</p></div>` : ''}
+    ${m.ex ? `<div class="ge-sec"><div class="t">古书命例</div><p>${m.ex}</p></div>` : ''}
+    <div class="ge-sec"><div class="t">他书互证${m.cross.length ? '' : '　<span class="small">此项暂未在其他各书中找到同条记载，所据只此一书</span>'}</div>
+      ${m.cross.map(c => `<div class="cr"><div class="cs">${c[0]}</div><p class="q">「${paint(c[1])}」</p>${c[2] ? `<p class="cn">${c[2]}</p>` : ''}</div>`).join('')}</div>`);
+}
+// ---- 身体部位与脏腑：《三命通会》卷七「论疾病先知五脏六腑所属干支」----
+// 歌曰：甲头乙项丙肩求，丁心戊肋己属腹，庚是脐轮辛属股，壬胫癸足一身由。
+// 又曰：子属膀胱水道耳，丑为胞肚及脾乡……戌土命门腿踝足，亥水为头及肾囊。又曰：午头巳未两肩均，左右二膊是辰申，卯酉双肋寅戌腿，丑亥属脚子为阴。
+const GB = { 甲: '头', 乙: '项', 丙: '肩', 丁: '心', 戊: '肋', 己: '腹', 庚: '脐', 辛: '股', 壬: '胫', 癸: '足' };
+const GO = { 甲: '胆', 乙: '肝', 丙: '小肠', 丁: '心', 戊: '胃', 己: '脾', 庚: '大肠', 辛: '肺', 壬: '膀胱', 癸: '肾' };
+const ZB = { 子: '膀胱、水道、耳、阴部', 丑: '胞肚、脾、脚', 寅: '胆、发脉、两手、腿', 卯: '十指、肝、肋', 辰: '皮肤、肩、胸、膊', 巳: '面、咽、齿、尻肛、肩', 午: '头、眼目、精神', 未: '胃、腕、膈、脊梁、肩', 申: '大肠、经络、肺、膊', 酉: '精血、小肠、肋', 戌: '命门、腿、踝、足', 亥: '头、肾囊、脚' };
+// 五行受亏所主之脏与病证（原文「属肝家甲乙寅卯木受亏主病故也」等五句）
+const ZANG = { 木: ['肝', '风晕、眼目昏花、血不调畅、早年落发、筋青爪枯'], 火: ['心', '脓血疮疥、舌苦喑哑'], 土: ['脾', '浮肿、脚气、黄肿、口臭、翻胃、脾寒膈热'], 金: ['肺', '鼻塞、语蹇气结、咳嗽'], 水: ['肾', '白浊、白带、霍乱、泻痢、疝气'] };
+// 两五行相克、相刑所应（原赋）：键为「克者受克者」
+const KE_ILL = { '金木': '木逢金克，定主腰肋之灾；筋骨疼痛，盍因木被金伤', '水火': '火被水伤，必主眼目之疾；水若遇刑，头面易损', '木土': '土虚逢木旺之乡，脾伤定论；甲乙能伤戊己，无救而缺唇', '火金': '金弱遇火炎之地，血疾无疑；金火相刑为鬼煞，多应上喘之疾；丙丁善克庚辛，少制而喑哑', '土水': '脾胃损伤，盍因土水战克；水土相刑无救助，定有失步之虞', '火土': '火中有土，项生瘰疬之灾', '水木': '', '金水': '', '土木': '' };
+const XING_ILL = { '土水': '水土相刑无救助，定有失步之虞', '水土': '水土相刑无救助，定有失步之虞', '金火': '金火相刑为鬼煞，多应上喘之疾', '火金': '金火相刑为鬼煞，多应上喘之疾' };
+// 原局关系中涉及冲、克、刑、害、破的条目 → 对应到两柱所主的身体部位
+function bodyRels() {
+  const P = S.chart.pillars, out = [];
+  pairRels(P).forEach(x => {
+    if (x.tg.includes('克')) { const k = x.tg.includes('受') ? 1 : 0, kg = k ? x.gb : x.ga, sg = k ? x.ga : x.gb, se = gE(sg), ke = gE(kg);
+      out.push({ pair: x.pair, a: LM.PI.indexOf(x.pair[0]), b: LM.PI.indexOf(x.pair[1]), kind: '干克', txt: `${kg}克${sg}`, short: `${ZANG[se][0]}家受亏`, det: `<p>${paint(kg + '克' + sg)}：${paint(sg)}属${eTag(se, se)}，${ZANG[se][0]}家受亏，所应${ZANG[se][1]}${KE_ILL[ke + se] ? `。${KE_ILL[ke + se]}` : ''}</p><p class="small">部位：${paint(kg)}为${GB[kg]}、${GO[kg]}；${paint(sg)}为${GB[sg]}、${GO[sg]}</p>`, quote: '凡十干受病属六腑，十二支受病属五脏。……诸风掉眩、眼光日昏、血不调畅、早年落发、筋青爪枯，属肝家甲乙寅卯木受亏主病故也；诸脓血疮疥、舌苦喑哑者，属心家丙丁巳午火受亏主病故也；浮肿、脚气、黄肿、口臭、翻胃、脾寒膈热者，属脾家戊己辰戌丑未土受亏主病故也；鼻塞、语蹇气结、咳嗽者，属肺家庚辛申酉受亏主病故也；白浊、白带、霍乱、泻痢、疝气，属肾家壬癸亥子受亏主病故也。' }); }
+    const bad = x.tz.filter(t => /冲|刑|害|破/.test(t)); if (!bad.length) return;
+    const ae = zE(x.za), be = zE(x.zb), ill = [KE_ILL[ae + be], KE_ILL[be + ae], XING_ILL[ae + be]].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
+    out.push({ pair: x.pair, a: LM.PI.indexOf(x.pair[0]), b: LM.PI.indexOf(x.pair[1]), kind: '支' + bad.join('').slice(0, 1), txt: `${x.za}${x.zb}　${bad.join('、')}`, short: bad.includes('冲') ? '两处相冲' : bad.includes('刑') ? '相刑' : bad.includes('害') ? '相害' : '相破', det: `<p>${paint(x.za + x.zb)}　${bad.join('、')}：${paint(x.za)}所主${ZB[x.za]}；${paint(x.zb)}所主${ZB[x.zb]}</p>${ill.length ? `<p>${ill.map(t => paint(t)).join('；')}</p>` : ''}<p class="small">干支刑害，小疾不疗；气相得而安和，气相逆而灾沴。</p>`, quote: '干支刑害，小疾不疗。气相得而安和，气相逆而灾沴。……四柱重冲多凶而他乡丧体。……水土相刑无救助，定有失步之虞；金火相刑为鬼煞，多应上喘之疾。' });
+  });
+  return out;
+}
+function bodyBox(k) { const x = S.bodyRels[k]; if (!x) return; openModal(`<h4>${x.txt}</h4><div class="sub">${x.pair}两柱 · ${x.kind} · 所主身体部位</div>${x.det}<div class="sec">原文 · 《三命通会》卷七·论疾病先知五脏六腑所属干支</div><p class="q">${paint(x.quote)}</p><p class="small" style="margin:8px 0 0">以上只列古书所载的对应部位与所应，不作断语。</p>`); }
+// 六亲分属：《三命通会》卷六「论六亲」以日干起十干取六亲——「阴干生我为母，我克阳干者为父……食神为孙」
+// 女命另取：「我生者为子，克我者为夫，生我夫者为姑，克我姑者为公」
+function kinStars() {
+  const r = S.chart, dG = r.pillars[2].g, male = r.gender === '男', i = LM.gi(dG), E = Math.floor(i / 2), yang = i % 2 === 0;
+  const st = (el, y) => LM.GAN[((el % 5) + 5) % 5 * 2 + (y ? 0 : 1)], he = g => LM.GAN[(LM.gi(g) + 5) % 10];
+  const shi = g => { const j = LM.gi(g), e = Math.floor(j / 2), same = (j % 2 === 0) === yang; return e === E ? (same ? '比肩' : '劫财') : e === (E + 1) % 5 ? (same ? '食神' : '伤官') : e === (E + 2) % 5 ? (same ? '偏财' : '正财') : e === (E + 3) % 5 ? (same ? '七杀' : '正官') : (same ? '偏印' : '正印'); };
+  const bi = [st(E, true), st(E, false)], zi = st((E + 1) % 5, true), nü = st((E + 1) % 5, false);
+  const fu = st((E + 2) % 5, true), mu = st((E + 4) % 5, false), qi = st((E + 2) % 5, false);
+  const po = st((E + 1) % 5, false), gong = he(po), zhangmu = st((E + 1) % 5, false), zhangren = he(zhangmu), jiu = st((E + 2) % 5, true), jin = he(jiu);
+  const L = male ? [
+    ['父', fu, '我克之阳干（偏财）'], ['母', mu, '生我之阴干（正印）'], ['妻', qi, '我克之阴干（正财）'], ['妾', fu, '我克之阳干，与父同干'],
+    ['兄、姊', bi[0], '与我同类之阳干'], ['弟、妹', bi[1], '与我同类之阴干'], ['子（男）', st((E + 3) % 5, true), '克我之阳干（七杀）'], ['女', st((E + 3) % 5, false), '克我之阴干（正官）'],
+    ['孙', st((E + 1) % 5, yang), '我生之干，同阴阳者（食神）'], ['祖母', po, '生我父者'], ['祖父', gong, '祖母所合之干'], ['丈母', zhangmu, '生我妻者'], ['丈人', zhangren, '丈母所合之干'], ['妻舅', jiu, '妻之兄弟'], ['妗', jin, '妻舅所合之干']
+  ] : [
+    ['父', fu, '我克之阳干'], ['母', mu, '生我之阴干'], ['夫', st((E + 3) % 5, false), '克我之阴阳相异者（正官）'], ['兄、姊', bi[0], ''], ['弟、妹', bi[1], ''],
+    ['子（男）', zi, '我所生之阳干'], ['女', nü, '我所生之阴干'], ['姑', st((E + 2) % 5, false), '生我夫者'], ['公', st(E, true), '克我姑者']
+  ];
+  const P = r.pillars;
+  return L.map(([rel, g, note]) => { const at = P.map((p, k) => p.g === g && k !== 2 ? p.name + '干' : '').filter(Boolean); return { rel, g, note, shi: shi(g), at }; });
+}
+function kinBox() {
+  const L = S.kinStars; if (!L) return;
+  openModal(`<h4>六亲分属　以日干${paint(S.chart.pillars[2].g)}起十干</h4><div class="sub">取自《三命通会》卷六·论六亲</div><p>六亲者，父母兄弟妻子也。以日干为我：生我者为母，我克者为妻、为父，克我者为子女（男命），我生者为子女（女命），与我同类者为兄弟姊妹。</p>
+  <div class="kin-tb">${L.map(x => `<div class="kr"><b>${x.rel}</b><span class="kg">${paint(x.g)}</span><span class="ks">${x.shi}${x.note ? ' · ' + x.note : ''}</span><span class="ka">${x.at.length ? x.at.join('、') : '原局天干不见'}</span></div>`).join('')}</div>
+  <div class="sec">原文 · 《三命通会》卷六·论六亲</div><p class="q">六亲者，父母兄弟妻子也。……阴干生我为母，我克阳干者为父，克我者为官为子，我克者为财为妻，比和者为兄弟姊妹……男取克干为子，女取干生为息……食神为孙，其余六亲俱于十干变化取用。……甲乙生人俱以甲为兄姊，乙为弟妹，以丁为婆，生我父者为祖母，丁生戊也。壬水为公，壬与丁合也。又以丁火为丈母，生我妻者为我外母……壬为丈人，壬与丁合也。妻之兄弟为妻舅。……女人取用与男不同，我生者为子，克我者为夫，生我夫者为姑，克我姑者为公，其余父母兄弟皆与男同断，但须辨其阴阳耳。</p><p class="small" style="margin:8px 0 0">此法以日干起十干，属子平取六亲之法，与上方按宫位所主的禄命法并行；两法所取不同，不互相替代。</p>`);
+}
 function renderKin() {
   const r = S.chart, P = r.pillars, dG = P[2].g;                       // 日干：手册 4.4 节以日干逐支看十二长生，定各宫之气
-  const kv = (k, v) => `<div class="k">${k}</div><div class="v">${v}</div>`;
+  const cell = (k, v, cls) => `<div class="cell ${cls || ''}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const rels = S.bodyRels = bodyRels(), KS = S.kinStars = kinStars();
+  const relCol = i => rels.map((x, k) => ({ x, k })).filter(o => o.x.a === i || o.x.b === i);
+  const rows = [
+    ['', (p, i) => `<div class="cell hd"><div class="v">${p.name}柱 · ${KIN[i].gong}</div></div>`],
+    ['四柱', (p) => `<div class="cell gz"><div class="v">${vGZ(p.g, p.z, 'main')}</div></div>`],
+    ['纳音 · 人元', (p) => `<div class="cell ny"><div class="v">${nyPaint(p)}</div></div>`],
+    ['所主', (p, i) => cell('所主', KIN[i].zhu)],
+    ['岁月', (p, i) => cell('岁月', KIN[i].sui)],
+    ['所主之人', (p, i) => cell('所主之人', KIN[i].ren)],
+    ['六亲所居', (p, i) => cell('六亲所居', KIN[i].ju, 'lnk')],
+  ];
+  const grid = rows.map(([, f]) => P.map((p, i) => f(p, i)).join('')).join('') + [
+    ['天元 · 尊', '尊长、上司、名分'], ['地元 · 卑', '卑幼、家宅']
+  ].map(([k, v]) => P.map(() => cell(k, v)).join('')).join('') + P.map(p => cell(`日干${paint(dG)}在此支`, LM.ganCs(dG, p.z))).join('');
   document.getElementById('v-kin').innerHTML = `<h1 style="font-size:32px">宫位和六亲</h1><p class="lead">${r.name || ''}　${r.gender === '男' ? '乾造' : '坤造'}　${paint(P.map(p => p.g + p.z).join('　'))}　年为本，日为主；月从年遁，时从日遁。天干为天元，地支为地元。</p>
-  <div class="kin">${P.map((p, i) => { const k = KIN[i]; return `<div class="cap">
-    <div class="p">${p.name}柱 · ${k.gong}</div>
-    ${kv('所主', k.zhu)}
-    ${kv('天元 · 尊', '尊长、上司、名分')}
-    <div class="gz">${vGZ(p.g, p.z, 'main')}</div>
-    <div class="ny">${nyPaint(p)}</div>
-    ${kv('所主之人', k.ren)}
-    ${k.sui ? kv('岁月', k.sui) : ''}
-    ${kv('地元 · 卑', '卑幼、家宅')}
-    ${kv(`日干${paint(dG)}在此支`, LM.ganCs(dG, p.z))}
-  </div>`; }).join('')}</div>`;
+  <div class="kin">${grid}</div>
+  <p class="kin-note">「岁月」：月柱主早岁、时柱主晚岁，见《兰台妙选》；初主、中主、末主之分见《续编星命总括新集》「年为初主、日为中主、时为末主」，又云「初主不出二十，中主不出五十」，岁数即据此推得。同书另有一处按胎、月、日、时分初、中、末，两说并存。</p>
+  <div class="kin-stars"><div class="kh"><div><div class="kt">六亲分属</div><div class="kd">以日干${paint(dG)}起十干：父、母、妻、子、女、孙各是何干，本盘落在何柱。取自《三命通会》卷六「论六亲」。</div></div><span class="chip" onclick="kinBox()">查看取法与原文</span></div>
+    <div class="chips ks">${KS.map(x => `<span class="chip kchip ${x.at.length ? 'on' : ''}" onclick="kinBox()"><b>${x.rel}</b>${paint(x.g)}<small>${x.at.length ? x.at.join('、') : '原局不见'}</small></span>`).join('')}</div></div>
+  <div class="kin-body"><div class="bt">身体部位与原局关系　取自《三命通会》卷七「论疾病先知五脏六腑所属干支」：天干、地支各有所主部位与脏腑；原局中的干克与支冲、刑、害、破，对应两柱所主的部位。只列所应，不作断语，点击橙色条目可看原文。</div>
+  <div class="cols">${P.map((p, i) => { const rs = relCol(i); return `<div class="col">
+    <div class="pill2"><span class="k">天干 ${paint(p.g)} 所主</span>${GB[p.g]}　·　${GO[p.g]}（腑）</div>
+    <div class="pill2"><span class="k">地支 ${paint(p.z)} 所主</span>${ZB[p.z]}</div>
+    <div class="rel"><span class="k">关系所及 ${paint(p.g + p.z)}</span>${rs.length ? rs.map(o => `<div class="pill2 bad" onclick="bodyBox(${o.k})"><b>${o.x.txt}</b><span class="rs">${o.x.short}</span></div>`).join('') : '<span class="none">无冲、克、刑、害、破</span>'}</div>
+  </div>`; }).join('')}</div></div>`;
 }
 document.addEventListener('DOMContentLoaded', init);
 
