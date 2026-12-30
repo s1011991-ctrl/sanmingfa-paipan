@@ -173,6 +173,25 @@ html.dark { --hot:#c2610a; --on-hot:#fff4e6; --bg:#000000; --fg:#f2f2f4; --sub:#
   .ge-sec .cr { margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); } .ge-sec .cr:first-child { border-top:none; margin-top:4px; padding-top:0; }
   .ge-sec .cs { font-size:12px; font-weight:600; margin-bottom:4px; } .ge-sec .cn { font-size:12px; color:var(--sub); margin-top:5px; line-height:1.6; }
   .ge-sec .small { font-weight:400; }
+  /* 我的命盘：本机保存的命盘列表 */
+  .mini-btn.ghost { background:var(--card); color:var(--fg); font-weight:400; box-shadow:var(--sh2); }
+  .sv { background:var(--soft); border-radius:var(--r); padding:22px 26px; margin-top:16px; box-shadow:var(--sh); }
+  .sv-hd { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
+  .sv-t { font-size:17px; font-weight:600; } .sv-t span { font-size:12px; font-weight:400; color:var(--sub); margin-left:8px; }
+  .sv-tools { display:flex; gap:8px; }
+  .sv-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); } .sv-row:first-child { border-top:none; }
+  .sv-main { flex:1; min-width:0; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:opacity .12s; } .sv-main:active { opacity:.55; }
+  .sv-n { font-size:16px; font-weight:600; overflow-wrap:anywhere; } .sv-g { font-size:12px; font-weight:400; color:var(--sub); margin-left:8px; }
+  .sv-b { font-size:14px; letter-spacing:2px; margin-top:3px; } .sv-w { font-size:12px; color:var(--sub); margin-top:2px; }
+  .sv-row.on .sv-n::after { content:'当前打开'; font-size:11px; font-weight:400; color:var(--accent); margin-left:8px; }
+  .sv-acts { display:flex; gap:6px; flex:none; } .sv-acts .chip { font-size:12px; padding:6px 12px; margin:0; } .sv-acts .chip.arm { background:var(--warn); color:#b42318; }
+  .sv-empty { font-size:14px; color:var(--sub); line-height:1.75; padding:14px 0 4px; }
+  .sv-note { font-size:12px; color:var(--sub); line-height:1.7; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  .sv-btns { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:14px 0 4px; } .sv-btns .btn { padding:9px 22px; font-size:14px; box-shadow:var(--sh2); }
+  .copy-ta { width:100%; height:112px; font:inherit; font-size:12px; line-height:1.5; padding:10px 12px; border:none; border-radius:14px; background:var(--soft); color:var(--fg); resize:none; outline:none; word-break:break-all; margin-top:6px; }
+  .copy-ta:focus { box-shadow:0 0 0 3px rgba(0,113,227,.25); }
+  .toast { position:fixed; left:50%; bottom:34px; transform:translate(-50%,16px); background:var(--fg); color:var(--on-fg); font-size:14px; line-height:1.5; padding:10px 20px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.22); opacity:0; pointer-events:none; transition:.22s; z-index:120; max-width:calc(100vw - 40px); text-align:center; }
+  .toast.on { opacity:1; transform:translate(-50%,0); }
   /* 更新日志折叠 */
   .log .lg-hint { font-weight:400; margin-left:6px; }
   .log .lg-more { margin-top:12px; text-align:center; font-size:13px; color:var(--accent); cursor:pointer; padding:8px; border-radius:12px; transition:.15s; -webkit-tap-highlight-color:transparent; }
@@ -300,6 +319,7 @@ html.dark { --hot:#c2610a; --on-hot:#fff4e6; --bg:#000000; --fg:#f2f2f4; --sub:#
     .rel-card { padding:18px 16px; border-radius:26px; } .yun-cols { grid-template-columns:1fr 1fr; }
     .modal { padding:10px; } .mbox { border-radius:26px; padding:22px 18px; max-height:86vh; } .mbox p { font-size:14px; line-height:1.7; }
     .log, .refs { padding:18px 18px; border-radius:26px; }
+    .sv { padding:18px 16px; border-radius:26px; } .sv-row { align-items:flex-start; } .sv-acts { flex-direction:column; } .sv-b { letter-spacing:1px; }
     .board-wrap { display:none; }
     .mtable { display:grid; grid-template-columns:34px repeat(6,minmax(0,1fr)); gap:6px; background:var(--soft); border-radius:30px; padding:10px; box-shadow:var(--sh); margin-top:6px; }
     .mtable .ml { font-size:10px; color:var(--sub); display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.3; padding:4px 0; }
@@ -367,6 +387,7 @@ html.dark { --hot:#c2610a; --on-hot:#fff4e6; --bg:#000000; --fg:#f2f2f4; --sub:#
       </div>
       <button class="btn" id="go">排盘</button>
     </div>
+    <div class="sv" id="myCharts"></div>
     <div class="log" id="changelog"></div>
     <div class="refs"><div class="rt">引用文献</div>
       <div class="ref"><b>《三车一览》</b><span>　十干禄、天乙/太极/天官/天福/福星诸贵、天厨禄、驿马、将星、华盖、天德</span></div>
@@ -382,6 +403,7 @@ html.dark { --hot:#c2610a; --on-hot:#fff4e6; --bg:#000000; --fg:#f2f2f4; --sub:#
   <section class="view" id="v-kin"></section>
 </main>
 <div class="modal hidden" id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toast" class="toast"></div>
 <script>
 ;(function(root,factory){
   if (typeof define==='function'&&define.amd){
@@ -9579,6 +9601,7 @@ const S = { chart: null, dy: 0, liu: 0, showYun: false, showMo: false, showRi: f
 
 // 更新日志：每次发布在此追加一条（新增 / 修改 / 删除）
 const CHANGELOG = [
+  { v: 'v0.22', d: '2026-12-30', items: [['add', '新增「我的命盘」（主页输入框下方）：排盘后点命盘页右上角的「保存命盘」，命盘存入本机浏览器，下次打开直接点开；可删除，同一生辰只存一份。不需要登录，内容不上传。'], ['add', '命盘页新增「复制链接」：把出生信息编进网址，发给朋友，对方打开就是这个命盘，也可顺手保存。'], ['add', '「我的命盘」支持导出备份（下载文件或复制文本）与导入备份（选择文件或粘贴文本）：换手机、换浏览器、清理数据后可恢复；已有的命盘不会被覆盖。'], ['chg', '保存的命盘记录包含年柱分界、子时分界与出生地经度，打开时按原设置重新排盘。']] },
   { v: 'v0.21', d: '2026-12-30', items: [['chg', '格局页改为大卡片竖排：每张卡片顶部先标出本盘四柱中成格所对应的柱位，其下依次排列本盘何以成格、原文断语、映射现实、古书命例、原文，判定原则与他书互证折叠在卡片底部。'], ['add', '新增从格：同一格局而柱位不在正位者（如主本相生正位在年、日，出现在月日、年时、日时等柱对），借用成格、力量减等，单独标出并排在正格之后。依据《续编星命总括新集》卷八「年为主，日为本」「时君也，日臣也」与《兰台妙选》「得己未时为正，反之可借用」；天官、文馆、科名、福星、马贵、印贵、命印贵落在月柱、胎元者亦按从格列出。'], ['add', '补足此前漏判的格局：五行生旺、禄之环锁（卷八）；自生自旺、水火既济、日月分秀、灯花拂剑、杨柳拖金、蛇化青龙入天池、金白水清（纳音）、文星（《兰台妙选》，条件转引自《三命法学习手册》）。'], ['chg', '神煞弹窗新增「诸书论断」与「今人取象」：诸书论断只引《三命通会》《续编星命总括新集》《应天歌》等原文，今人取象以「可以理解为」起头，标明不是原文。']] },
   { v: 'v0.20', d: '2026-12-30', items: [['chg', '宫位和六亲页改为按行对齐：同一项目在四柱中处于同一行、等高；「岁月」四柱并列，注明初主、中主、末主所对应的岁数；新增「六亲分属」，按《三命通会》「论六亲」以日干起十干，列出父、母、妻、子、女、孙、祖母、祖父、丈人、丈母、妻舅等各是何干，并标出本盘落在何柱。'], ['chg', '身体部位区放宽字号与行距，窄屏自动改为两列；「关系所及」条目改用醒目的暖色，与页面主色互为补色。'], ['add', '格局页增补弃命从财、弃命从杀两个从格（取自《三命通会》卷五、卷六）；格局卡片新增「映射现实」「他书互证」「古书命例」三栏，逐格列出其他古书的同条说法，取法不同或结论相反之处照实注明。'], ['chg', '神煞页「当前大运与流年」改为与上方四柱相同的堆叠卡片，点击页脚在大运、流年、流月、流日之间切换。'], ['chg', '主页更新日志默认只显示最新一版，点击可展开以往各版。']] },
   { v: 'v0.19', d: '2026-12-30', items: [['add', '宫位和六亲页下方新增「身体部位与原局关系」区：按《三命通会》卷七所载干支所属身体部位与脏腑，逐柱列出天干、地支所主；原局中的干克与支冲、刑、害、破，对应到两柱所主的部位，点击可看原文与所应病证。'], ['chg', '宫位和六亲页四柱改为永远并排、随屏宽自适应；每行内容改为框架内的小胶囊，便于阅读。'], ['chg', '神煞页改为卡片堆叠：最上层为年柱，后方露出月、日、时柱的页脚，点击页脚或上方标签切换；命盘页神煞列固定一行两个。'], ['add', '格局页增补《应天歌》诸格（罗纹贵人、自生带贵、变杀为权、生处聚生、四柱聚生、五行一字、龙化鹏膊、死中得母、绝处逢生、地纪四极）与《三命通会》卷六诸格（日贵、日德、魁罡、拱禄拱贵、冲禄、六阴朝阳、六乙鼠贵、六壬趋艮、六甲趋乾、壬骑龙背、子遥巳禄、丑遥巳禄、虎午奔巳、羊击猪蛇、子午双包、禄元互换、还魂借气、八专禄旺、曲直、炎上、从革、润下、稼穑、金白水清、木火交辉、财官双美、福德秀气、青龙伏形、白虎持势、朱雀乘风、玄武当权、勾陈得位、一气生成）。'], ['add', '左上角新增深夜模式开关（月亮 / 太阳）：黑色背景、白色文字，选择会记住。'], ['chg', '主页性别选项改为「乾造」「坤造」。']] },
@@ -9694,7 +9717,11 @@ function init() {
   document.getElementById('go').onclick = go;
   document.getElementById('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
   setupPickers();
-  try { const sv = JSON.parse(localStorage.getItem('smfp') || 'null'); if (sv) { document.getElementById('name').value = sv.name || ''; setSeg('segG', sv.gender); if (sv.kind === 'birth') { setSeg('segMode', 'birth'); document.getElementById('modeBirth').classList.remove('hidden'); document.getElementById('modeBazi').classList.add('hidden'); if (Array.isArray(sv.d)) { document.getElementById('y').value = sv.d[0]; document.getElementById('mo').value = sv.d[1]; fillDays(); document.getElementById('da').value = sv.d[2]; document.getElementById('hh').value = sv.t[0]; document.getElementById('mi').value = sv.t[1]; syncDT(); } if ([...sel.options].some(o => o.value === sv.city)) sel.value = sv.city; } else { setSeg('segMode', 'bazi'); document.getElementById('modeBirth').classList.add('hidden'); document.getElementById('modeBazi').classList.remove('hidden'); [0, 1, 2, 3].forEach(i => document.getElementById('bz' + i).value = sv.bz[i]); fillBzYears(); if (sv.y) document.getElementById('bzY').value = sv.y; } } } catch (e) { }
+  // 分享链接（网址 #c= 带命盘）：直接排盘；否则把上次输入填回表单。最后画「我的命盘」
+  let shared = null; try { shared = svDecode(location.hash); } catch (e) { }
+  if (shared) { fillForm(shared); runRec(shared); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
+  else { try { const sv = svNorm(JSON.parse(localStorage.getItem('smfp') || 'null')); if (sv) fillForm(sv); } catch (e) { } }
+  svRender();
 }
 const setSeg = (id, v) => document.getElementById(id).querySelectorAll('span').forEach(x => x.classList.toggle('on', x.dataset.v === v));
 const segV = id => document.getElementById(id).querySelector('span.on').dataset.v;
@@ -9727,29 +9754,154 @@ function openModal(html) { document.getElementById('mbox').innerHTML = `<span cl
 function closeModal() { document.getElementById('modal').classList.add('hidden'); }
 
 // ---- 排盘 ----
-function go() {
-  const name = document.getElementById('name').value.trim(), gender = segV('segG'), mode = segV('segMode');
-  let r;
+// 命盘记录：只保存输入（姓名、性别、生辰或八字、分界设置），打开时重新排盘。本机保存、分享链接、备份文件用的都是这一份
+const cleanName = s => String(s || '').replace(/[<>&"']/g, '').trim().slice(0, 30);
+function readForm() {
+  const name = cleanName(document.getElementById('name').value), gender = segV('segG'), mode = segV('segMode'), yb = segV('segYB'), zi = segV('segZI');
   if (mode === 'birth') {
     const y = +document.getElementById('y').value, m = +document.getElementById('mo').value, d = +document.getElementById('da').value;
     const hh = +document.getElementById('hh').value, mm = +document.getElementById('mi').value;
-    const cv = document.getElementById('city').value; const lon = parseFloat(cv === 'custom' ? document.getElementById('lon').value : cv.split('|')[2]);
-    if (isNaN(lon)) { alert('请填写经度'); return; }
-    r = LM.paipan({ y, m, d, hh, mm, gender, lon, yearBoundary: segV('segYB'), ziSwitch: segV('segZI') }, cal); r.kind = 'birth'; r.birthYear = y;
-    localStorage.setItem('smfp', JSON.stringify({ kind: 'birth', name, gender, d: [y, m, d], t: [hh, mm], city: cv }));
-  } else {
-    const bz = [0, 1, 2, 3].map(i => document.getElementById('bz' + i).value), yv = document.getElementById('bzY').value;
-    r = null;
-    if (yv) { const s = JSON.parse(yv); const t = LM.paipan({ y: s[0], m: s[1], d: s[2], hh: s[3], mm: 30, gender, lon: 120, yearBoundary: segV('segYB'), ziSwitch: segV('segZI') }, cal);
-      if (t.pillars.every((p, i) => p.g + p.z === bz[i])) { r = t; r.kind = 'bazi'; r.birthYear = s[0]; r.note = t.note.concat([`按八字输入，已据所在年份反推生辰：${s[0]}年${s[1]}月${s[2]}日 ${LM.ZHI[s[4]]}时；以干支为准，不作平太阳时换算。`]); } }
-    if (!r) { r = fromBazi(bz, gender); r.kind = 'bazi'; r.birthYear = null; }
-    localStorage.setItem('smfp', JSON.stringify({ kind: 'bazi', name, gender, bz, y: yv }));
+    const cv = document.getElementById('city').value; const lon = cv === 'custom' ? parseFloat(document.getElementById('lon').value) : parseFloat(cv.split('|')[2]);
+    if (isNaN(lon)) return null;
+    return { kind: 'birth', name, gender, d: [y, m, d], t: [hh, mm], city: cv, lon, yb, zi };
   }
-  r.name = name; r.gender = gender;
-  const thisYear = new Date().getFullYear(); const di = r.dayun.findIndex(d => thisYear >= d.from && thisYear <= d.to);
-  S.dy = di >= 0 ? di : 0; S.liu = di >= 0 ? thisYear - r.dayun[di].from : 0; S.chart = r;
-  renderChart(); renderSS(); renderGe(); renderKin(); show('chart');
+  const bz = [0, 1, 2, 3].map(i => document.getElementById('bz' + i).value), yv = document.getElementById('bzY').value;
+  return { kind: 'bazi', name, gender, bz, y: yv, yb, zi };
 }
+function recToChart(rec) {
+  let r;
+  if (rec.kind === 'birth') {
+    const [y, m, d] = rec.d, [hh, mm] = rec.t;
+    r = LM.paipan({ y, m, d, hh, mm, gender: rec.gender, lon: rec.lon, yearBoundary: rec.yb, ziSwitch: rec.zi }, cal); r.kind = 'birth'; r.birthYear = y;
+  } else {
+    const bz = rec.bz, yv = rec.y;
+    r = null;
+    if (yv) { const s = JSON.parse(yv); const t = LM.paipan({ y: s[0], m: s[1], d: s[2], hh: s[3], mm: 30, gender: rec.gender, lon: 120, yearBoundary: rec.yb, ziSwitch: rec.zi }, cal);
+      if (t.pillars.every((p, i) => p.g + p.z === bz[i])) { r = t; r.kind = 'bazi'; r.birthYear = s[0]; r.note = t.note.concat([`按八字输入，已据所在年份反推生辰：${s[0]}年${s[1]}月${s[2]}日 ${LM.ZHI[s[4]]}时；以干支为准，不作平太阳时换算。`]); } }
+    if (!r) { r = fromBazi(bz, rec.gender); r.kind = 'bazi'; r.birthYear = null; }
+  }
+  r.name = rec.name; r.gender = rec.gender;
+  return r;
+}
+function runRec(rec) {
+  const r = recToChart(rec);
+  const thisYear = new Date().getFullYear(); const di = r.dayun.findIndex(d => thisYear >= d.from && thisYear <= d.to);
+  S.dy = di >= 0 ? di : 0; S.liu = di >= 0 ? thisYear - r.dayun[di].from : 0; S.chart = r; S.rec = rec;
+  renderChart(); renderSS(); renderGe(); renderKin(); show('chart'); svRender();
+}
+function go() {
+  const rec = readForm();
+  if (!rec) { alert('请填写经度'); return; }
+  try { localStorage.setItem('smfp', JSON.stringify(rec)); } catch (e) { }
+  runRec(rec);
+}
+// 把一条命盘记录填回主页表单
+function fillForm(rec) {
+  const g = id => document.getElementById(id), sel = g('city');
+  g('name').value = rec.name || ''; setSeg('segG', rec.gender); setSeg('segYB', rec.yb); setSeg('segZI', rec.zi);
+  if (rec.kind === 'birth') {
+    setSeg('segMode', 'birth'); g('modeBirth').classList.remove('hidden'); g('modeBazi').classList.add('hidden');
+    g('y').value = rec.d[0]; g('mo').value = rec.d[1]; fillDays(); g('da').value = rec.d[2]; g('hh').value = rec.t[0]; g('mi').value = rec.t[1]; syncDT();
+    if ([...sel.options].some(o => o.value === rec.city)) sel.value = rec.city; else { sel.value = 'custom'; g('lon').value = rec.lon; }
+    g('lonRow').classList.toggle('hidden', sel.value !== 'custom');
+  } else {
+    setSeg('segMode', 'bazi'); g('modeBirth').classList.add('hidden'); g('modeBazi').classList.remove('hidden');
+    [0, 1, 2, 3].forEach(i => g('bz' + i).value = rec.bz[i]); S.bzYUser = true; fillBzYears(); if (rec.y) g('bzY').value = rec.y;
+  }
+}
+
+// ---- 我的命盘：本机保存 / 链接分享 / 备份导出导入（不登录、不上传） ----
+const SV_KEY = 'smfp_list', SV_MAX = 300, d8 = n => String(n).padStart(2, '0');
+function svLoad() { try { const a = JSON.parse(localStorage.getItem(SV_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }
+function svStore(list) { try { localStorage.setItem(SV_KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+// 校验并整理一条来自链接、备份文件或上次输入的记录；不合格返回 null
+function svNorm(o) {
+  if (!o || typeof o !== 'object') return null;
+  const rec = { kind: o.kind, name: cleanName(o.name), gender: o.gender === '女' ? '女' : '男', yb: o.yb === 'zhengshuo' ? 'zhengshuo' : 'lichun', zi: o.zi === '23' ? '23' : 'lingdian' };
+  if (o.kind === 'birth') {
+    const d = Array.isArray(o.d) ? o.d.map(Number) : [], t = Array.isArray(o.t) ? o.t.map(Number) : [];
+    let lon = +o.lon; if (!isFinite(lon) && typeof o.city === 'string' && o.city !== 'custom') lon = parseFloat(o.city.split('|')[2]);
+    if (d.length !== 3 || t.length !== 2 || !d.every(Number.isInteger) || !t.every(Number.isInteger) || d[0] < 1900 || d[0] > 2100 || d[1] < 1 || d[1] > 12 || d[2] < 1 || d[2] > 31 || t[0] < 0 || t[0] > 23 || t[1] < 0 || t[1] > 59 || !isFinite(lon) || Math.abs(lon) > 180) return null;
+    rec.d = d; rec.t = t; rec.lon = lon; rec.city = typeof o.city === 'string' && o.city !== 'custom' && CITY_FULL.some(c => `${c.p}|${c.n}|${c.lng}` === o.city) ? o.city : 'custom';
+  } else if (o.kind === 'bazi') {
+    if (!Array.isArray(o.bz) || o.bz.length !== 4 || !o.bz.every(s => LM.JIAZI.includes(s))) return null;
+    rec.bz = o.bz.slice(); rec.y = typeof o.y === 'string' && /^\[\d+,\d+,\d+,\d+,\d+\]$/.test(o.y) ? o.y : '';
+  } else return null;
+  return rec;
+}
+// 同一生辰只存一份，以此判断「是否已保存」
+const svSame = (a, b) => a.kind === b.kind && (a.kind === 'birth' ? a.d.join() === b.d.join() && a.t.join() === b.t.join() && String(a.lon) === String(b.lon) : a.bz.join() === b.bz.join() && (a.y || '') === (b.y || ''));
+const svFind = (list, rec) => rec && list.find(x => svSame(x, rec));
+const svId = () => 'c' + Date.now().toString(36) + rnd(1e6).toString(36);
+const svBz = x => { try { return Array.isArray(x.bz) && x.bz.length === 4 ? x.bz : recToChart(x).pillars.map(p => p.g + p.z); } catch (e) { return []; } };
+function svAdd() {
+  const rec = S.rec; if (!rec) return;
+  const list = svLoad(), old = svFind(list, rec), now = Date.now();
+  if (!old && list.length >= SV_MAX) { toast(`本机最多保存 ${SV_MAX} 个命盘，请先删除不用的`); return; }
+  const item = { ...rec, id: old ? old.id : svId(), bz: S.chart.pillars.map(p => p.g + p.z), createdAt: old ? old.createdAt : now, updatedAt: now };
+  if (!svStore(old ? list.map(x => x.id === old.id ? item : x) : [item, ...list])) { toast('保存失败：浏览器的本地存储不可用'); return; }
+  svRender(); toast(old ? '这个命盘已经保存过，已更新' : '已保存到「我的命盘」');
+}
+function svDel(id, el) {
+  if (el && el.dataset.arm !== '1') { el.dataset.arm = '1'; el.textContent = '确认删除'; el.classList.add('arm'); setTimeout(() => { el.dataset.arm = ''; el.textContent = '删除'; el.classList.remove('arm'); }, 3000); return; }
+  svStore(svLoad().filter(x => x.id !== id)); svRender(); toast('已删除');
+}
+function svOpen(id) {
+  const rec = svLoad().find(x => x.id === id); if (!rec) { svRender(); toast('这条命盘已不存在'); return; }
+  fillForm(rec); try { localStorage.setItem('smfp', JSON.stringify(rec)); } catch (e) { } runRec(rec);
+}
+function svRender() {
+  const box = document.getElementById('myCharts'); if (!box) return;
+  const list = svLoad().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)), cur = svFind(list, S.rec);
+  const rows = list.map(x => { const when = x.kind === 'birth' ? `${x.d[0]}年${x.d[1]}月${x.d[2]}日 ${d8(x.t[0])}:${d8(x.t[1])}` : `按八字输入${x.y ? '　·　' + JSON.parse(x.y)[0] + '年' : ''}`;
+    return `<div class="sv-row${cur && cur.id === x.id ? ' on' : ''}"><div class="sv-main" onclick="svOpen('${x.id}')"><div class="sv-n">${x.name || '未命名'}<span class="sv-g">${x.gender === '男' ? '乾造' : '坤造'}</span></div><div class="sv-b">${paint(svBz(x).join('　'))}</div><div class="sv-w">${when}</div></div><div class="sv-acts"><span class="chip" onclick="svLink('${x.id}')">链接</span><span class="chip" onclick="svDel('${x.id}', this)">删除</span></div></div>`; }).join('');
+  box.innerHTML = `<div class="sv-hd"><div class="sv-t">我的命盘${list.length ? `<span>${list.length} 个</span>` : ''}</div><div class="sv-tools"><span class="mini-btn ghost" onclick="svExport()">导出备份</span><span class="mini-btn ghost" onclick="svImport()">导入备份</span></div></div>` +
+    (rows ? `<div class="sv-list">${rows}</div>` : `<div class="sv-empty">还没有保存的命盘。排盘后点命盘页右上角的「保存命盘」；打开别人分享的命盘链接，也可以这样存下来。</div>`) +
+    `<div class="sv-note">命盘只保存在这台设备的浏览器里，不登录，也不上传。清除浏览器数据，或长期不打开（iPhone 上的 Safari 超过 7 天），记录可能丢失，请定期「导出备份」。</div>`;
+}
+// 链接即命盘：出生信息编码在网址 # 之后，对方打开就直接排盘
+const svEncode = rec => { const o = { v: 1 }; ['kind', 'name', 'gender', 'd', 't', 'city', 'lon', 'bz', 'y', 'yb', 'zi'].forEach(k => rec[k] !== undefined && rec[k] !== '' && (o[k] = rec[k])); return location.href.split('#')[0] + '#c=' + encodeURIComponent(JSON.stringify(o)); };
+function svDecode(hash) { const m = /^#c=(.+)/.exec(hash || ''); if (!m) return null; try { return svNorm(JSON.parse(decodeURIComponent(m[1]))); } catch (e) { return null; } }
+function svLink(id) {
+  const rec = id ? svLoad().find(x => x.id === id) : S.rec; if (!rec) return;
+  copyText(svEncode(rec), '链接已复制，发给对方，打开即是这个命盘');
+}
+let SV_TEXT = '', SV_NAME = '';
+function svExport() {
+  const list = svLoad(); if (!list.length) { toast('还没有可导出的命盘'); return; }
+  const t = new Date(); SV_TEXT = JSON.stringify({ app: 'sanmingfa-paipan', type: 'charts', v: 1, exported: `${t.getFullYear()}-${d8(t.getMonth() + 1)}-${d8(t.getDate())}`, charts: list }, null, 1); SV_NAME = `三命法排盘-命盘备份-${t.getFullYear()}${d8(t.getMonth() + 1)}${d8(t.getDate())}.json`;
+  openModal(`<h4>导出备份</h4><div class="sub">共 ${list.length} 个命盘。备份里有姓名和生辰，请自己妥善保管。</div><div class="sv-btns"><button class="btn" onclick="svDownload()">下载备份文件</button><span class="mini-btn ghost" onclick="copyText(SV_TEXT, '备份内容已复制')">复制备份文本</span></div><p class="small" style="margin:6px 0 0;line-height:1.7">内置浏览器无法下载文件时，可改用「复制备份文本」，粘贴到备忘录或发给自己保存。</p>`);
+}
+function svDownload() {
+  try { const b = new Blob([SV_TEXT], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = SV_NAME; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); closeModal(); toast('备份文件已下载'); }
+  catch (e) { toast('这里无法下载文件，请改用「复制备份文本」'); }
+}
+function svImport() {
+  openModal(`<h4>导入备份</h4><div class="sub">选择此前导出的备份文件，或把备份文本粘贴到下面。已有的命盘不会被覆盖，内容相同的只保留一份。</div><textarea id="sv-paste" class="copy-ta" placeholder="把备份文本粘贴到这里"></textarea><div class="sv-btns"><button class="btn" onclick="svPickFile()">选择备份文件</button><span class="mini-btn ghost" onclick="svPaste()">导入粘贴的内容</span></div><input type="file" id="sv-file" accept=".json,.txt,application/json,text/plain" class="hidden" onchange="svReadFile(this)">`);
+}
+function svPickFile() { document.getElementById('sv-file').click(); }
+function svReadFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => svMerge(String(rd.result)); rd.onerror = () => toast('读取文件失败'); rd.readAsText(f); }
+function svPaste() { svMerge(document.getElementById('sv-paste').value); }
+function svMerge(text) {
+  let got; try { got = JSON.parse(text); } catch (e) { toast('这不是有效的备份内容'); return; }
+  const arr = Array.isArray(got) ? got : got && Array.isArray(got.charts) ? got.charts : null;
+  if (!arr) { toast('这不是有效的备份内容'); return; }
+  const list = svLoad(); let add = 0, same = 0, bad = 0, now = Date.now();
+  arr.forEach(x => { const rec = svNorm(x); if (!rec) { bad++; return; } if (svFind(list, rec)) { same++; return; } if (list.length >= SV_MAX) return; list.push({ ...rec, id: svId(), createdAt: x.createdAt || now, updatedAt: x.updatedAt || now }); add++; });
+  if (add && !svStore(list)) { toast('导入失败：浏览器的本地存储不可用'); return; }
+  svRender(); closeModal(); toast(`已导入 ${add} 个命盘` + (same ? `，${same} 个与已有命盘相同，没有重复导入` : '') + (bad ? `，${bad} 条无法识别，已跳过` : '') + (!add && !same && !bad ? '，备份里没有命盘' : ''));
+}
+function copyText(text, msg) {
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } ta.remove();
+    if (ok) { toast(msg); return; }
+    openModal(`<h4>请长按下面的内容手动复制</h4><textarea class="copy-ta" readonly>${text}</textarea>`);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(msg), fallback); else fallback();
+}
+let toastT = 0;
+function toast(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
 // 八字 + 年份 → 公历日期与时辰：年柱定年、日柱定日、时柱定时辰，四柱齐则唯一
 function solveBazi(bz) {
   const yb = segV('segYB'), out = [], y1 = new Date().getFullYear() + 1, hIdx = LM.zi(bz[3][1]), hh = (hIdx * 2 + 23) % 24;
@@ -9975,7 +10127,7 @@ function renderChart() {
   // 右上角开关：岁运为总开关，关闭时月运 / 日运置灰不可点；按八字输入无岁运，不显示这组开关
   const dim = S.showYun ? '' : ' dim';
   const segYM = r.dayun.length ? `<span class="seg" id="segYM"><span class="${S.showYun ? 'on' : ''}" data-v="yun" onclick="tglYM('yun')">岁运</span><span class="${S.showMo ? 'on' : ''}${dim}" data-v="mo" onclick="tglYM('mo')">月运</span><span class="${S.showRi ? 'on' : ''}${dim}" data-v="ri" onclick="tglYM('ri')">日运</span></span>` : '';
-  document.getElementById('v-chart').innerHTML = `<div class="who"><span class="name">${r.name || '未命名'}</span><span class="meta">${r.gender === '男' ? '乾造' : '坤造'}　${paint(P.map(p => p.g + p.z).join('　'))}</span></div><div class="facts">${facts.join('')}<span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px"><span class="mini-btn" onclick="exportDoc()">导出文档</span>${segYM}</div>${board}${mTable(colsMeta, r)}${relHtml}` + dyList;
+  document.getElementById('v-chart').innerHTML = `<div class="who"><span class="name">${r.name || '未命名'}</span><span class="meta">${r.gender === '男' ? '乾造' : '坤造'}　${paint(P.map(p => p.g + p.z).join('　'))}</span></div><div class="facts">${facts.join('')}<span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px"><span class="mini-btn ghost" onclick="svAdd()" title="保存到本机浏览器">保存命盘</span><span class="mini-btn ghost" onclick="svLink()" title="复制分享链接">复制链接</span><span class="mini-btn" onclick="exportDoc()">导出文档</span>${segYM}</div>${board}${mTable(colsMeta, r)}${relHtml}` + dyList;
 }
 function yunPicker(kind) {
   const r = S.chart;
