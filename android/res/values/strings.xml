@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">三命法排盘</string>
+    <color name="boot_bg">#ffffff</color>
+    <color name="icon_bg">#1b1d22</color>
+</resources>

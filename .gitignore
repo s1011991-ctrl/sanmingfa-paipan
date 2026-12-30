@@ -1,0 +1,13 @@
+# 工具链与构建产物（本地 / CI 各自生成，不进仓库）
+.toolchain/
+android/build/
+android/out/
+android/keystore/*.jks
+android/keystore/pass.txt
+禄命排盘网页源码/禄命法排盘.html
+__pycache__/
+*.pyc
+
+# 本地文档（内含密钥说明，仅本地保留）与同步盘临时文件
+三命法排盘网页_设计与开发流程归档.md
+*.baiduyun.uploading.cfg

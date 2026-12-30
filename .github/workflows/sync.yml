@@ -1,0 +1,140 @@
+name: 同步发布网页与安卓 APK
+
+# 工作方式：
+#   改 禄命排盘网页源码/ 或 android/ 下的源码并推到 main → 本工作流自动
+#   1) 构建单文件网页 index.html 并提交回 main（GitHub Pages 随之更新）
+#   2) 用同一份 index.html 打进 APK，逐字节校验两者一致
+#   3) 以 CHANGELOG 首条版本号（如 v0.25）打 Release，附上 APK
+#   网页版与 APK 永远来自同一次构建，版本号与内容一致。
+#
+# 一次性准备（仓库 Settings）：
+#   1) Secrets and variables → Actions → New repository secret
+#        KEYSTORE_B64  = 签名密钥 sanmingfa.jks 的 base64（单行）
+#        KS_PASS       = 签名密钥密码（keystore/pass.txt）
+#   2) Actions → General → Workflow permissions 选 Read and write permissions
+#   3) Pages 的 Source 保持 Deploy from a branch → main / (root)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '禄命排盘网页源码/**'
+      - 'android/**'
+      - '.github/workflows/sync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-release
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # 自动提交 index.html 的 push 不再触发（且 index.html 不在触发路径里）
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 与 Node
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 读取版本号（以 app.js 的 CHANGELOG 首条为准）
+        id: ver
+        run: |
+          VER=$(python - <<'EOF'
+          import re
+          s = open('禄命排盘网页源码/src/app.js', encoding='utf-8').read()
+          print(re.search(r"\{\s*v:\s*'v(\d+\.\d+)'", s).group(1))
+          EOF
+          )
+          echo "name=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "本次版本：v$VER"
+
+      - name: 从源码构建网页并跑回归测试
+        run: |
+          cd 禄命排盘网页源码
+          python build.py
+          cp 禄命法排盘.html ../index.html
+          node test.js
+          node smoke.js
+
+      - name: 把 index.html 提交回 main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "index.html 与源码一致，无需提交"
+          else
+            git commit -m "chore: 同步 index.html 至 ${{ steps.ver.outputs.tag }}（自动构建）"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: 准备 Android SDK 组件
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKM" ]; then
+            yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+            "$SDKM" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+
+      - name: 写入签名密钥
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::请先在仓库 Secrets 里配置 KEYSTORE_B64（签名密钥的 base64）"
+            exit 1
+          fi
+          mkdir -p android/keystore
+          printf '%s' "$KS_B64" | base64 -d > android/keystore/sanmingfa.jks
+
+      - name: 构建并签名 APK
+        env:
+          SMF_NO_GEN_KS: '1'
+          SMF_KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          cd android
+          python build_apk.py
+
+      - name: 校验 APK 内嵌网页与 index.html 逐字节一致
+        run: |
+          python - <<'EOF'
+          import glob, hashlib, zipfile
+          idx = open('index.html', 'rb').read()
+          apk = sorted(glob.glob('android/out/*-v*.apk'))[-1]
+          with zipfile.ZipFile(apk) as z:
+              emb = z.read('assets/www/index.html')
+          assert emb == idx, 'APK 内嵌网页与 index.html 不一致'
+          print('APK:', apk)
+          print('index.html:', len(idx), '字节  sha256', hashlib.sha256(idx).hexdigest())
+          print('APK 内嵌网页与 index.html 逐字节一致')
+          EOF
+
+      - name: 发布到 GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          APK=$(ls android/out/*-v*.apk | head -1)
+          cp "$APK" android/out/sanmingfa-paipan.apk
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" android/out/sanmingfa-paipan.apk --clobber
+          else
+            gh release create "$TAG" "$APK" android/out/sanmingfa-paipan.apk \
+              --title "三命法排盘 $TAG" \
+              --notes "由 GitHub Actions 自动构建：网页版 index.html 与安卓安装包来自同一份源码、同一次构建，版本号与内容一致（已逐字节校验）。安卓版下载 sanmingfa-paipan.apk；网页版 https://s1011991-ctrl.github.io/sanmingfa-paipan/"
+          fi
