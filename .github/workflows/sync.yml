@@ -137,7 +137,7 @@ jobs:
             gh release upload "$TAG" "android/out/sanmingfa-paipan-$TAG.apk" android/out/sanmingfa-paipan.apk --clobber
             # 清掉同一版本下旧脚本留下的其他名字的附件
             gh release view "$TAG" --json assets -q '.assets[].name' | while read -r n; do
-              case "$n" in sanmingfa-paipan*) ;; *) gh release delete-asset "$TAG" "$n" --yes ;; esac
+              case "$n" in sanmingfa-paipan*) ;; *) gh release delete-asset "$TAG" --yes -- "$n" ;; esac
             done
           else
             gh release create "$TAG" "android/out/sanmingfa-paipan-$TAG.apk" android/out/sanmingfa-paipan.apk \
