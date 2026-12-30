@@ -4,11 +4,14 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.widget.Toast;
 
@@ -29,7 +32,8 @@ import java.net.URL;
  *   启动时查 GitHub 最新 Release（api.github.com/.../releases/latest）→ 与当前 versionCode 比较
  *   → 有新版弹窗提示「立即更新 / 稍后」→ 立即更新：若系统未允许安装未知应用则先去设置里打开
  *   → 应用内下载 APK（进度条，可按返回取消）→ 校验大小与 Release 给出的 SHA-256
- *   → 通过 PackageInstaller 写入安装会话，由系统弹出安装确认界面 → 点「安装」覆盖安装。
+ *   → 通过 PackageInstaller 写入安装会话，结果广播显式投给 UpdateResultReceiver，由系统弹出安装确认界面
+ *   → 若数秒内没等到系统回调（个别机型/ROM 会吞广播），兜底改用系统安装器直接打开已下载的 APK。
  * 覆盖安装（同签名）不会清除已保存的命盘；本类只访问 GitHub 的公开发布信息，不上传任何用户数据。
  * 网络不可用、GitHub 限流等情况一律静默跳过，不影响正常排盘。
  */
@@ -49,6 +53,14 @@ final class AppUpdater {
     private boolean downloading;
     private String url = FALLBACK_URL, digest = "", tag = "";
     private long size;
+    // 安装会话与兜底：正常情况下系统很快回调 handleSessionResult；若迟迟没有回调，改用系统安装器直接打开已下载的 APK
+    private Handler timer;
+    private Runnable fallbackRun;
+    private File apkFile;
+    private int sessionId = -1;
+    private boolean sessionHandled;
+    private boolean directOpened;
+    private static final long FALLBACK_DELAY_MS = 8000;
 
     AppUpdater(Activity a) {
         act = a;
@@ -60,16 +72,32 @@ final class AppUpdater {
         if (current != null && current.act == a) current = null;
     }
 
-    /** 安装结果广播（由 UpdateResultReceiver 转发过来） */
-    static void onSessionResult(final Intent intent) {
+    /** 安装结果广播（由 UpdateResultReceiver 转发过来）；返回 false 表示页面已不在，由接收器自行处理 */
+    static boolean onSessionResult(final Intent intent) {
         final AppUpdater u = current;
-        if (u == null || intent == null) return;
+        if (u == null || intent == null) return false;
         u.act.runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 u.handleSessionResult(intent);
             }
         });
+        return true;
+    }
+
+    /** 页面已不在时的兜底：直接把系统回传的安装确认界面拉起来 */
+    static void launchConfirm(Context ctx, Intent intent) {
+        if (ctx == null || intent == null) return;
+        try {
+            int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+            if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) return;
+            Intent confirm = confirmIntent(intent);
+            if (confirm == null) return;
+            confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(confirm);
+        } catch (Throwable ignored) {
+            // 拉不起来就算了，下次打开 APP 仍会提示更新
+        }
     }
 
     /** 启动时调用一次：后台查询新版本，有新版再提示 */
@@ -307,16 +335,23 @@ final class AppUpdater {
 
     /** 把下载好的 APK 写进系统安装会话，交给系统弹安装确认界面 */
     private void install(File apk) throws Exception {
+        apkFile = apk;
+        sessionHandled = false;
+        directOpened = false;
         PackageInstaller pi = act.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         long len = apk.length();
         sp.setSize(len);
         int id = pi.createSession(sp);
-        Intent it = new Intent(ACTION_RESULT);
+        sessionId = id;
+        // 必须显式点名本应用的接收器：只带 action / package 而接收器没有 intent-filter 时，系统发出的广播匹配不到任何接收者，
+        // 安装结果永远回不来（这正是此前「下载完成后不弹安装界面」的原因）。v0.29 起改为显式组件。
+        Intent it = new Intent(act, UpdateResultReceiver.class);
+        it.setAction(ACTION_RESULT);
         it.setPackage(act.getPackageName());
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;   // 系统要往返回 Intent 里填 EXTRA_INTENT
-        PendingIntent pending = PendingIntent.getBroadcast(act, 0, it, flags);
+        PendingIntent pending = PendingIntent.getBroadcast(act, id, it, flags);
         PackageInstaller.Session s = pi.openSession(id);
         try {
             InputStream in = new FileInputStream(apk);
@@ -340,33 +375,88 @@ final class AppUpdater {
             @Override
             public void run() {
                 dismiss();
-                if (!act.isFinishing() && !act.isDestroyed()) {
-                    Toast.makeText(act, "下载完成，请在系统界面点「安装」", Toast.LENGTH_LONG).show();
-                }
+                armFallback();
             }
         });
     }
 
+    /** 提交会话后等系统回调；迟迟不来就改用系统安装器直接打开已下载的 APK */
+    private void armFallback() {
+        if (timer == null) timer = new Handler(Looper.getMainLooper());
+        fallbackRun = new Runnable() {
+            @Override
+            public void run() {
+                if (sessionHandled) return;
+                openApkDirect();
+            }
+        };
+        timer.postDelayed(fallbackRun, FALLBACK_DELAY_MS);
+    }
+
+    private void cancelFallback() {
+        if (timer != null && fallbackRun != null) timer.removeCallbacks(fallbackRun);
+    }
+
+    /** 兜底安装：不经过 PackageInstaller 会话回调，直接让系统安装器打开缓存的安装包（本应用自带的只读 ContentProvider 提供） */
+    private void openApkDirect() {
+        final File apk = apkFile;
+        if (apk == null || !apk.exists() || apk.length() <= 0) return;
+        if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
+            toast("请在系统设置里允许「三命法排盘」安装应用，再重新打开 APP 更新");
+            return;
+        }
+        // 放弃那个没被确认的旧会话，避免与新安装冲突
+        if (sessionId >= 0) {
+            try {
+                act.getPackageManager().getPackageInstaller().abandonSession(sessionId);
+            } catch (Throwable ignored) {
+            }
+            sessionId = -1;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(ApkProvider.uriFor(), ApkProvider.MIME);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            act.startActivity(i);
+            directOpened = true;
+            toast("请在系统界面点「安装」完成更新");
+        } catch (Throwable t) {
+            toast("打不开系统安装界面，请稍后重试或到网页版下载新版");
+        }
+    }
+
     private void handleSessionResult(Intent intent) {
         downloading = false;
+        sessionHandled = true;
+        cancelFallback();
         dismiss();
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            if (directOpened) return;   // 兜底已经拉起过安装界面，不再重复弹
             Intent confirm = confirmIntent(intent);
             if (confirm != null) {
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try {
                     act.startActivity(confirm);
                     toast("请在系统界面点「安装」完成更新");
+                    return;
                 } catch (Exception e) {
-                    toast("无法打开系统安装界面");
+                    // 拉不起来就走兜底路径
                 }
             }
+            openApkDirect();
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
             toast("更新完成");
         } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
             toast("已取消安装");
         } else {
-            toast("更新未完成，可稍后重试");
+            String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            String detail = (msg == null || msg.trim().isEmpty()) ? "" : "\n\n系统信息：" + msg.trim();
+            new AlertDialog.Builder(act)
+                    .setTitle("更新没有完成")
+                    .setMessage("系统没有装上这个安装包，可重新打开 APP 再试一次；仍不行就到网页版下载新版。注：安装包与旧版签名一致，覆盖安装不会丢失已保存的命盘。" + detail)
+                    .setPositiveButton("知道了", null)
+                    .show();
         }
     }
 

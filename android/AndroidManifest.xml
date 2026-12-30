@@ -28,10 +28,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- 接收系统安装器对更新安装会话的结果回调，仅本应用内部显式 Intent 可达 -->
+        <!-- 接收系统安装器对更新安装会话的结果回调：AppUpdater 以显式组件 Intent 投递（不导出，外部应用发不进来） -->
         <receiver
             android:name=".UpdateResultReceiver"
-            android:exported="false" />
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.sanmingfa.paipan.UPDATE_RESULT" />
+            </intent-filter>
+        </receiver>
+        <!-- 备用安装方式的只读安装包提供者：仅凭临时读授权供系统安装器读取缓存的 update.apk，不导出 -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="com.sanmingfa.paipan.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 
 </manifest>
