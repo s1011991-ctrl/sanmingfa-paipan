@@ -35,6 +35,7 @@
   .seg { display:inline-flex; background:#e9e9ee; border-radius:999px; padding:3px; }
   .seg span { padding:7px 14px; border-radius:999px; font-size:14px; cursor:pointer; color:var(--sub); transition:.15s; white-space:nowrap; }
   .seg span.on { background:#fff; color:var(--fg); box-shadow:0 4px 10px rgba(0,0,0,.10); font-weight:500; }
+  .seg span.dim { opacity:.4; pointer-events:none; }
   .btn { font:inherit; font-size:16px; font-weight:500; padding:11px 30px; border-radius:999px; border:none; background:var(--fg); color:#fff; cursor:pointer; transition:.2s; box-shadow:var(--sh); }
   .mini-btn { padding:6px 14px; border-radius:999px; background:var(--fg); color:#fff; font-size:12px; font-weight:500; cursor:pointer; box-shadow:var(--sh); white-space:nowrap; transition:.15s; } .mini-btn:active { transform:scale(.96); }
   .btn:hover { opacity:.85; } .btn:active { transform:scale(.97); }
@@ -9165,10 +9166,11 @@ const SS_MEAN = {
   '咸池': '古谓桃花煞，主酒色。', '攀鞍': '古谓攀鞍与驿马同类，主迁动之吉。',
 };
 const ssMean = name => { const k = Object.keys(SS_MEAN).find(k => name.startsWith(k)); return k ? SS_MEAN[k] : ''; };
-const S = { chart: null, dy: 0, liu: 0, showMo: false, showRi: false, mo: 0, ri: 0 };
+const S = { chart: null, dy: 0, liu: 0, showYun: false, showMo: false, showRi: false, mo: 0, ri: 0 };
 
 // 更新日志：每次发布在此追加一条（新增 / 修改 / 删除）
 const CHANGELOG = [
+  { v: 'v0.16', d: '2026-12-30', items: [['add', '命盘右上角新增「岁运」开关，默认关闭：命盘只保留干净的原局结构（四柱与原局关系），不显示流年、大运列、岁运关系框与大运流年网格；打开后才显示这些内容，「月运 / 日运」开关也随之启用。'], ['chg', '「导出文档」跟随岁运开关：关闭时只导出原局命盘表与原局关系。']] },
   { v: 'v0.15', d: '2026-12-27', items: [['chg', '去掉密码门，改为入门问答：每次打开随机问「某干之禄在哪」，三选一，答对才能使用；答错会提示并允许重选。']] },
   { v: 'v0.14', d: '2026-12-27', items: [['add', '页面增加访问密码门：首次打开需输入密码，本次会话内免输；右上角新增「锁定」按钮可立即重新上锁。']] },
   { v: 'v0.13', d: '2026-12-27', items: [['add', '命盘页右上角新增「导出文档」：把盘面直接显示的命盘表、岁运关系、原局关系、大运流年导出为 Word 文档（.doc）下载，便于保存与转发查阅。']] },
@@ -9333,6 +9335,7 @@ function dayList(mo) {
 function buildExportHtml() {
   const r = S.chart; if (!r) return '';
   const P = r.pillars;
+  const showYun = !!(r.dayun.length && S.showYun);              // 与盘面一致：岁运开关关闭则不导岁运内容
   const clean = html => {
     const d = document.createElement('div'); d.innerHTML = html;
     d.querySelectorAll('#segYM,.mini-btn,.yr').forEach(el => el.remove());
@@ -9348,11 +9351,11 @@ function buildExportHtml() {
   for (let k = 0; k < per; k++) { tbl += '<tr>' + `<td style="background:#f2f2f2"><b>${labels[k]}</b></td>` + Array.from({ length: nCol }, (_, j) => `<td${k === 0 ? ' style="background:#fafafa;font-weight:bold"' : ''}>${clean(cellsEl[j * per + k].innerHTML)}</td>`).join('') + '</tr>'; }
   tbl += '</table>';
   const rel = [...document.querySelectorAll('#v-chart .rel-card')].map(c => `<div style="margin-top:14px">${clean(c.innerHTML)}</div>`).join('');
-  const dy = r.dayun.length ? r.dayun.map((d, i) => `<p style="margin:4px 0"><b>大运 ${paint(d.g + d.z)}</b>　${d.from}–${d.to}${r.birthYear ? '　' + (d.from - r.birthYear) + '岁' : ''}　${paint(d.nayin || LM.nayin(d.idx))}<br><span style="color:#444">${d.liu.map(l => `${l.year} ${paint(l.g + l.z)}`).join('　')}</span></p>`).join('') : '<p>无生辰，不排大运流年。</p>';
+  const dy = showYun ? r.dayun.map((d, i) => `<p style="margin:4px 0"><b>大运 ${paint(d.g + d.z)}</b>　${d.from}–${d.to}${r.birthYear ? '　' + (d.from - r.birthYear) + '岁' : ''}　${paint(d.nayin || LM.nayin(d.idx))}<br><span style="color:#444">${d.liu.map(l => `${l.year} ${paint(l.g + l.z)}`).join('　')}</span></p>`).join('') : '';
   const who = `${r.name || '未命名'}　${r.gender === '男' ? '乾造' : '坤造'}　${P.map(p => p.g + p.z).join('　')}`;
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>三命法排盘 ${who}</title></head><body style="font-family:'PingFang SC','Microsoft YaHei',SimSun,sans-serif;font-size:12pt;line-height:1.6">
 <h2 style="margin:0 0 4px">三命法排盘　${r.name || ''}</h2><p style="margin:0 0 2px">${who}</p><p style="color:#444">${clean(document.querySelector('#v-chart .facts').innerHTML)}</p>
-<h3>命盘</h3>${tbl}<h3>岁运关系 · 原局关系</h3>${rel}<h3>大运与流年</h3>${dy}
+<h3>命盘</h3>${tbl}${showYun ? '<h3>岁运关系 · 原局关系</h3>' : '<h3>原局关系</h3>'}${rel}${showYun ? '<h3>大运与流年</h3>' + dy : ''}
 <p style="color:#888;font-size:10pt;margin-top:20px">导出于 ${new Date().toLocaleString('zh-CN')}　三命法小助理 ${CHANGELOG[0].v}</p></body></html>`;
   return html;
 }
@@ -9363,10 +9366,16 @@ function exportDoc() {
   const url = URL.createObjectURL(blob);
   const fn = `${r.name || '未命名'}_三命法排盘_${P.map(p => p.g + p.z).join('')}.doc`;
   try { const a = document.createElement('a'); a.href = url; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { }
-  openModal(`<h4>导出文档</h4><div class="sub">已生成 Word 文档（含命盘表、岁运与原局关系、大运流年），手机端如未自动下载请点下方按钮。</div><p><a id="dl-a" href="${url}" download="${fn}" style="display:inline-block;padding:10px 22px;border-radius:999px;background:#111;color:#fff;text-decoration:none">下载 ${fn}</a></p><p class="small" style="margin-top:10px">用 Word / WPS 打开，可直接另存为 PDF。</p>`);
+  openModal(`<h4>导出文档</h4><div class="sub">已生成 Word 文档（含命盘表、${r.dayun.length && S.showYun ? '岁运与原局关系、大运流年' : '原局关系'}），手机端如未自动下载请点下方按钮。</div><p><a id="dl-a" href="${url}" download="${fn}" style="display:inline-block;padding:10px 22px;border-radius:999px;background:#111;color:#fff;text-decoration:none">下载 ${fn}</a></p><p class="small" style="margin-top:10px">用 Word / WPS 打开，可直接另存为 PDF。</p>`);
 }
 
-function tglYM(v) { if (v === 'mo') { S.showMo = !S.showMo; if (!S.showMo) S.showRi = false; } else { S.showRi = !S.showRi; if (S.showRi) S.showMo = true; } renderChart(); }
+function tglYM(v) {
+  if (v === 'yun') { S.showYun = !S.showYun; if (!S.showYun) { S.showMo = false; S.showRi = false; } }
+  else if (!S.showYun) return;                                   // 岁运未开：月运 / 日运不响应
+  else if (v === 'mo') { S.showMo = !S.showMo; if (!S.showMo) S.showRi = false; }
+  else { S.showRi = !S.showRi; if (S.showRi) S.showMo = true; }
+  renderChart();
+}
 function pickMo(i) { S.mo = i; S.ri = 0; renderChart(); }
 function pickRi(i) { S.ri = i; renderChart(); }
 
@@ -9437,23 +9446,25 @@ function cap(p, r, opts) {
 function renderChart() {
   const r = S.chart, P = r.pillars, yG = P[0].g;
   const dy = r.dayun[S.dy], liu = dy ? dy.liu[S.liu] : null;
+  const showYun = !!(dy && S.showYun);                             // 岁运开关：关闭时只保留原局；按八字输入无岁运，始终为 false
   const facts = [`<span>年命 ${eTag(r.yearE, P[0].nayin)}</span>`, `<span>月令${paint(P[1].z)}，年命纳音于此为「${r.wuxx}」</span>`];
   if (r.lmt) facts.push(`<span>平太阳时 ${r.lmt.str}</span><span>生于${r.jie}后</span><span>胎元 ${paint(r.taiYuan)}（${eTag(LM.nyElem(LM.gzi(r.taiYuan)), r.taiYuanNy || LM.nayin(LM.gzi(r.taiYuan)))}）</span><span>${r.qy.forward ? '顺行' : '逆行'} ${r.qy.yy}年${r.qy.mo}月起运</span>`);
   r.note.forEach(n => facts.push(`<span>${n}</span>`));
-  // 盘面：标签列 + 流年 + 大运 + 四柱
+  // 盘面：标签列 + 流年 + 大运 + 四柱（岁运开启时才有流年、大运及流月、流日列）
   let moRow = null, riRow = null, mo = null, ri = null;
-  if (dy && S.showMo) { const ml = monthList(); if (ml.length) { S.mo = Math.min(S.mo || 0, ml.length - 1); mo = ml[S.mo]; moRow = yunRow(mo.g, mo.z, '流月'); moRow.sub = `${mo.jie}起 ${mo.from}`; if (S.showRi) { const dl = dayList(mo); S.ri = Math.min(S.ri || 0, dl.length - 1); ri = dl[S.ri]; riRow = yunRow(ri.g, ri.z, '流日'); riRow.sub = `${mo.jie}月 ${ri.date}`; } } }
-  S.allP = P.concat(dy ? [yunRow(dy.g, dy.z, '大运'), yunRow(liu.g, liu.z, '流年')] : []).concat(moRow ? [moRow] : []).concat(riRow ? [riRow] : []);
+  if (showYun && S.showMo) { const ml = monthList(); if (ml.length) { S.mo = Math.min(S.mo || 0, ml.length - 1); mo = ml[S.mo]; moRow = yunRow(mo.g, mo.z, '流月'); moRow.sub = `${mo.jie}起 ${mo.from}`; if (S.showRi) { const dl = dayList(mo); S.ri = Math.min(S.ri || 0, dl.length - 1); ri = dl[S.ri]; riRow = yunRow(ri.g, ri.z, '流日'); riRow.sub = `${mo.jie}月 ${ri.date}`; } } }
+  S.allP = P.concat(showYun ? [yunRow(dy.g, dy.z, '大运'), yunRow(liu.g, liu.z, '流年')] : []).concat(moRow ? [moRow] : []).concat(riRow ? [riRow] : []);
   const cells = []; // [html, cls]
   const colsMeta = [];
   const col = (title, sub, p, cls, opts) => { colsMeta.push({ title, sub, p, o: opts || {} }); cells.push([`<div class="hd"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>`, cls]); cap(p, r, opts).forEach(h => cells.push([h, cls])); };
-  let yunCols = '';
   if (dy) {
     const dyRow = yunRow(dy.g, dy.z, '大运'), liuRow = yunRow(liu.g, liu.z, '流年');
-    S.yunP = { '大运': dyRow, '流年': liuRow }; S.yunSS = { '大运': yunShensha(r, dyRow, '大运'), '流年': yunShensha(r, liuRow, '流年') };
-    if (riRow) { S.yunP['流日'] = riRow; S.yunSS['流日'] = yunShensha(r, riRow, '流日'); col('流日', riRow.sub, riRow, 'yun ri', { pick: '流日' }); }
-    if (moRow) { S.yunP['流月'] = moRow; S.yunSS['流月'] = yunShensha(r, moRow, '流月'); col('流月', moRow.sub, moRow, 'yun mo', { pick: '流月' }); }
-    col('流年', `${liu.year} 年`, liuRow, 'yun', { pick: '流年' }); col('大运', `${dy.from}–${dy.to}`, dyRow, 'yun dy', { pick: '大运' });
+    S.yunP = { '大运': dyRow, '流年': liuRow }; S.yunSS = { '大运': yunShensha(r, dyRow, '大运'), '流年': yunShensha(r, liuRow, '流年') };   // 岁运神煞无论开关都算好：神煞页「当前大运与流年」要用
+    if (showYun) {
+      if (riRow) { S.yunP['流日'] = riRow; S.yunSS['流日'] = yunShensha(r, riRow, '流日'); col('流日', riRow.sub, riRow, 'yun ri', { pick: '流日' }); }
+      if (moRow) { S.yunP['流月'] = moRow; S.yunSS['流月'] = yunShensha(r, moRow, '流月'); col('流月', moRow.sub, moRow, 'yun mo', { pick: '流月' }); }
+      col('流年', `${liu.year} 年`, liuRow, 'yun', { pick: '流年' }); col('大运', `${dy.from}–${dy.to}`, dyRow, 'yun dy', { pick: '大运' });
+    }
   }
   P.forEach((p, i) => col(p.name + '柱', '', p, '', { isHead: i === 0 }));
   const cols = colsMeta.length, perCol = cells.length / cols, rows = perCol;
@@ -9463,20 +9474,23 @@ function renderChart() {
   const gan = [], zhi = [];
   pairRels(P).forEach(x => { if (!['比和', '同类'].includes(x.tg)) gan.push(`<span class="pill"><b>${x.pair}</b>　${paint(x.gz)}　${paint(x.tg)}</span>`); if (x.tz.length) zhi.push(`<span class="pill"><b>${x.pair}</b>　${paint(x.gz)}　${x.tz.join('、')}</span>`); });
   const ju = juCheck(P.map(p => p.z));
-  let yunRel = '<p class="small">无生辰，不排岁运。</p>';
-  if (dy) {
+  let yunRel = '';
+  if (showYun) {
     const rd = relLines(dy.g, dy.z, '运', P, yG), rl = relLines(liu.g, liu.z, '年', P, yG);
     const ju2 = juCheck(P.map(p => p.z).concat([dy.z, liu.z]));
     yunRel = `<div class="yun-cols"><div class="yc"><div class="rh">${paint('流年 ' + liu.g + liu.z)} <span class="small">${liu.year}</span></div>${relBox('天干', rl.gs)}${relBox('地支', rl.zs)}</div><div class="yc"><div class="rh">${paint('大运 ' + dy.g + dy.z)} <span class="small">${dy.from}–${dy.to}</span></div>${relBox('天干', rd.gs)}${relBox('地支', rd.zs)}</div></div>${ju2.length ? `<p class="small" style="margin:10px 0 0">岁运加入后成局：${paint(ju2.join('、'))}</p>` : ''}`;
   }
-  const relHtml = `<div class="rel-wrap">
-    <div class="rel-card yun"><div class="rt">岁运关系</div>${yunRel}</div>
-    <div class="rel-card yuan"><div class="rt">原局关系</div>${relBox('天干 · 克、合、生、冲', gan)}${relBox('地支 · 刑、冲、合、会、害、破', zhi)}${ju.length ? `<p class="small" style="margin:10px 0 0">成局：${paint(ju.join('、'))}</p>` : ''}</div>
-  </div>`;
-  // 大运流年网格：10 列大运，每列纵向 10 个流年
+  const relYuan = `<div class="rel-card yuan"><div class="rt">原局关系</div>${relBox('天干 · 克、合、生、冲', gan)}${relBox('地支 · 刑、冲、合、会、害、破', zhi)}${ju.length ? `<p class="small" style="margin:10px 0 0">成局：${paint(ju.join('、'))}</p>` : ''}</div>`;
+  const relHtml = showYun
+    ? `<div class="rel-wrap"><div class="rel-card yun"><div class="rt">岁运关系</div>${yunRel}</div>${relYuan}</div>`
+    : `<div class="rel-wrap" style="grid-template-columns:1fr">${relYuan}</div>`;
+  // 大运流年网格：10 列大运，每列纵向 10 个流年（岁运开关关闭时不显示）
   const age = i => r.birthYear ? `${r.dayun[i].from - r.birthYear}岁` : '';
-  const dyList = r.dayun.length ? `<h2>大运与流年</h2><p class="small" style="margin:-6px 0 12px">点击大运切换当前大运；点击流年切换当前流年。也可直接点击上方岁运列的干支方块切换。</p><div class="dygrid-wrap"><div class="dygrid">${r.dayun.map((d, i) => `<div><div class="dyh${i === S.dy ? ' on' : ''}" onclick="pickDy(${i})">${vGZ(d.g, d.z, 'h')}<small>${d.from}–${d.to}</small><small>${age(i)}　${eTag(LM.nyElem(d.idx), LM.nayin(d.idx))}</small></div>${d.liu.map((l, j) => `<div class="lgcell${i === S.dy && j === S.liu ? ' on' : ''}" onclick="pickLiu(${i},${j})"><div class="yr">${l.year}</div>${vGZ(l.g, l.z, 's')}</div>`).join('')}</div>`).join('')}</div></div>` : '';
-  document.getElementById('v-chart').innerHTML = `<div class="who"><span class="name">${r.name || '未命名'}</span><span class="meta">${r.gender === '男' ? '乾造' : '坤造'}　${paint(P.map(p => p.g + p.z).join('　'))}</span></div><div class="facts">${facts.join('')}<span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px"><span class="mini-btn" onclick="exportDoc()">导出文档</span><span class="seg" id="segYM"><span class="${S.showMo ? 'on' : ''}" data-v="mo" onclick="tglYM('mo')">月运</span><span class="${S.showRi ? 'on' : ''}" data-v="ri" onclick="tglYM('ri')">日运</span></span></div>${board}${mTable(colsMeta, r)}${relHtml}` + dyList;
+  const dyList = showYun ? `<h2>大运与流年</h2><p class="small" style="margin:-6px 0 12px">点击大运切换当前大运；点击流年切换当前流年。也可直接点击上方岁运列的干支方块切换。</p><div class="dygrid-wrap"><div class="dygrid">${r.dayun.map((d, i) => `<div><div class="dyh${i === S.dy ? ' on' : ''}" onclick="pickDy(${i})">${vGZ(d.g, d.z, 'h')}<small>${d.from}–${d.to}</small><small>${age(i)}　${eTag(LM.nyElem(d.idx), LM.nayin(d.idx))}</small></div>${d.liu.map((l, j) => `<div class="lgcell${i === S.dy && j === S.liu ? ' on' : ''}" onclick="pickLiu(${i},${j})"><div class="yr">${l.year}</div>${vGZ(l.g, l.z, 's')}</div>`).join('')}</div>`).join('')}</div></div>` : '';
+  // 右上角开关：岁运为总开关，关闭时月运 / 日运置灰不可点；按八字输入无岁运，不显示这组开关
+  const dim = S.showYun ? '' : ' dim';
+  const segYM = r.dayun.length ? `<span class="seg" id="segYM"><span class="${S.showYun ? 'on' : ''}" data-v="yun" onclick="tglYM('yun')">岁运</span><span class="${S.showMo ? 'on' : ''}${dim}" data-v="mo" onclick="tglYM('mo')">月运</span><span class="${S.showRi ? 'on' : ''}${dim}" data-v="ri" onclick="tglYM('ri')">日运</span></span>` : '';
+  document.getElementById('v-chart').innerHTML = `<div class="who"><span class="name">${r.name || '未命名'}</span><span class="meta">${r.gender === '男' ? '乾造' : '坤造'}　${paint(P.map(p => p.g + p.z).join('　'))}</span></div><div class="facts">${facts.join('')}<span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px"><span class="mini-btn" onclick="exportDoc()">导出文档</span>${segYM}</div>${board}${mTable(colsMeta, r)}${relHtml}` + dyList;
 }
 function yunPicker(kind) {
   const r = S.chart;
