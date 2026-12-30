@@ -135,7 +135,9 @@
   .ss-item .t { font-weight:600; font-size:15px; }
   .ss-item .w { font-size:14px; margin:4px 0; line-height:1.6; }
   .kin { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
-  .kin .cap { text-align:left; padding:22px 24px; }
+  .kin .cap { text-align:center; padding:22px 20px; }
+  .kin .p { font-size:15px; font-weight:600; }
+  .kin .gz { margin:14px 0 8px; }
   .kin .k { font-size:12px; color:var(--sub); margin-top:12px; }
   .kin .v { font-size:15px; line-height:1.55; }
   .kin .top { display:flex; align-items:center; justify-content:space-between; }
@@ -200,6 +202,7 @@
     .mtable .lk { color:var(--accent); } .mtable .dim { color:#c0c0c4; }
     .mtable .tag { font-size:10px; padding:1px 6px; margin:0 3px 2px 0; }
     .dygrid-wrap .dygrid { min-width:840px; }
+    .kin { grid-template-columns:1fr 1fr; gap:10px; } .kin .cap { padding:16px 10px; } .kin .v { font-size:13px; }
   }
 </style>
 </head>
@@ -211,7 +214,7 @@
     <span class="tab on" data-v="home">主页</span>
     <span class="tab" data-v="chart">命盘</span>
     <span class="tab" data-v="ss">神煞</span>
-    <span class="tab" data-v="kin">四柱与六亲</span>
+    <span class="tab" data-v="kin">宫位和六亲</span>
   </div>
 </div></header>
 <main>
@@ -8959,7 +8962,9 @@ var LM = (function () {
       if (heIdx(A.z) === heIdx(B.z)) t.push('三合' + SAN_HE_NAME[heIdx(A.z)] + '（半）');
       if (SAN_HUI.some(s => s.includes(A.z) && s.includes(B.z))) t.push('三会（半）');
       if (GAN[(gi(A.g) + 5) % 10] === B.g) t.push('干合');
-      if (GAN[(gi(A.g) + 4) % 10] === B.g || GAN[(gi(B.g) + 4) % 10] === A.g) t.push('干冲（四冲）');
+      // 天干不论冲，只论克：相隔四位正是同阴阳相克
+      if (GAN[(gi(A.g) + 4) % 10] === B.g) t.push(A.g + '克' + B.g);
+      if (GAN[(gi(B.g) + 4) % 10] === A.g) t.push(B.g + '克' + A.g);
       if (t.length) rel.push({ pair: PI[a] + PI[b], gz: A.g + A.z + '–' + B.g + B.z, t });
     }
     // 纳音生旺与十干生旺
@@ -9086,7 +9091,7 @@ var LM = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LM;
 
-/* ---------- 页面逻辑（主页 → 命盘 → 神煞 / 四柱与六亲） ---------- */
+/* ---------- 页面逻辑（主页 → 命盘 → 神煞 / 宫位和六亲） ---------- */
 const CITIES = [];
 const E = s => String(s).padStart(2, '0');
 const cal = makeCal({ Solar, LunarUtil });
@@ -9110,8 +9115,12 @@ const paint = (s, sup) => String(s).replace(/[甲乙丙丁戊己庚辛壬癸子�
 const nyPaint = (p) => eTag(p.nyE, p.nayin);
 // ---- 关系 ----
 const SHENG5 = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' }, KE5 = { 木: '土', 火: '金', 土: '水', 金: '木', 水: '火' };
-const ganRel = (a, b) => { const A = gE(a), B = gE(b); if (LM.GAN[(LM.gi(a) + 5) % 10] === b) return '干合'; if (LM.GAN[(LM.gi(a) + 4) % 10] === b || LM.GAN[(LM.gi(b) + 4) % 10] === a) return '干冲'; if (A === B) return a === b ? '比和' : '同类'; if (SHENG5[A] === B) return `${a}生${b}`; if (SHENG5[B] === A) return `${a}受${b}生`; if (KE5[A] === B) return `${a}克${b}`; return `${a}受${b}克`; };
-const zhiRel = (a, b) => { const t = []; if (LM.CHONG(a) === b) t.push('冲'); if (LM.LIU_HE[a] === b) t.push('合'); if (LM.HAI[a] === b) t.push('害'); if (LM.PO[a] === b) t.push('破'); if ((LM.XING[a] || []).includes(b)) t.push(a === b ? '自刑' : '刑'); const h = LM.heIdx(a); if (h === LM.heIdx(b) && a !== b) t.push('三合' + LM.SAN_HE_NAME[h].slice(0, 1) + '局（半）'); if (LM.SAN_HUI.some(s => s.includes(a) && s.includes(b)) && a !== b) t.push('三会（半）'); return t; };
+// 天干之间只论合、生、克（三命法：天干不论冲，冲只在地支）
+const ganRel = (a, b) => { const A = gE(a), B = gE(b); if (LM.GAN[(LM.gi(a) + 5) % 10] === b) return '干合'; if (A === B) return a === b ? '比和' : '同类'; if (SHENG5[A] === B) return `${a}生${b}`; if (SHENG5[B] === A) return `${a}受${b}生`; if (KE5[A] === B) return `${a}克${b}`; return `${a}受${b}克`; };
+// 把 ganRel 的结果排成「谁 生/克/合 谁」，只写干名本身
+const ganPhrase = (a, b, x) => { const A = paint(a), B = paint(b); return x === '干合' ? `${A} 合 ${B}` : x.includes('受') ? `${B} ${x[3]} ${A}` : `${A} ${x[1]} ${B}`; };
+// 地支关系按力量从大到小排列：三会、三合、六合、六冲、三刑、六害、六破
+const zhiRel = (a, b) => { const t = []; const h = LM.heIdx(a); if (LM.SAN_HUI.some(s => s.includes(a) && s.includes(b)) && a !== b) t.push('三会（半）'); if (h === LM.heIdx(b) && a !== b) t.push('三合' + LM.SAN_HE_NAME[h].slice(0, 1) + '局（半）'); if (LM.LIU_HE[a] === b) t.push('合'); if (LM.CHONG(a) === b) t.push('冲'); if ((LM.XING[a] || []).includes(b)) t.push(a === b ? '自刑' : '刑'); if (LM.HAI[a] === b) t.push('害'); if (LM.PO[a] === b) t.push('破'); return t; };
 const juCheck = zs => { const out = []; LM.SAN_HE.forEach((g, i) => { if (g.every(z => zs.includes(z))) out.push(`三合${LM.SAN_HE_NAME[i]}全`); }); LM.SAN_HUI.forEach((g, i) => { if (g.every(z => zs.includes(z))) out.push(`三会${['东方木', '南方火', '西方金', '北方水'][i]}全`); }); if (zs.includes('丑') && zs.includes('戌') && zs.includes('未')) out.push('丑戌未三刑全'); if (zs.includes('寅') && zs.includes('巳') && zs.includes('申')) out.push('寅巳申三刑全'); return out; };
 // ---- 神煞古义（依《三车一览》《三命通会》卷三所论，仅释义，不作吉凶断语） ----
 const SS_MEAN = {
@@ -9170,6 +9179,7 @@ const S = { chart: null, dy: 0, liu: 0, showYun: false, showMo: false, showRi: f
 
 // 更新日志：每次发布在此追加一条（新增 / 修改 / 删除）
 const CHANGELOG = [
+  { v: 'v0.17', d: '2026-12-30', items: [['chg', '天干之间不论冲，只论合、生、克（三命法冲只在地支）。'], ['chg', '原局关系、岁运关系精简：去掉「X干」「X支」等说明文字，每条直接写干支名与现存关系（如「子午　冲」「午子　冲」）；地支关系按力量大小排列（会、合、冲、刑、害、破）。'], ['chg', '「四柱与六亲」页更名为「宫位和六亲」并重做：按本局四柱逐柱显示八字，天干上方为宫位、所主与天元所应，地支下方为所主之人、岁月、地元所应与日干在此支的十二长生；所主内容严格取自《三命法学习手册》表01-1、表12-1、表08-1，手册未载的类象不再显示。']] },
   { v: 'v0.16', d: '2026-12-30', items: [['add', '命盘右上角新增「岁运」开关，默认关闭：命盘只保留干净的原局结构（四柱与原局关系），不显示流年、大运列、岁运关系框与大运流年网格；打开后才显示这些内容，「月运 / 日运」开关也随之启用。'], ['chg', '「导出文档」跟随岁运开关：关闭时只导出原局命盘表与原局关系。']] },
   { v: 'v0.15', d: '2026-12-27', items: [['chg', '去掉密码门，改为入门问答：每次打开随机问「某干之禄在哪」，三选一，答对才能使用；答错会提示并允许重选。']] },
   { v: 'v0.14', d: '2026-12-27', items: [['add', '页面增加访问密码门：首次打开需输入密码，本次会话内免输；右上角新增「锁定」按钮可立即重新上锁。']] },
@@ -9300,7 +9310,7 @@ function fromBazi(bz, gender) {
 }
 function pairRels(P) {
   const out = [];
-  for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { const A = P[a], B = P[b]; out.push({ pair: LM.PI[a] + LM.PI[b], gz: A.g + A.z + '–' + B.g + B.z, tg: ganRel(A.g, B.g), tz: zhiRel(A.z, B.z) }); }
+  for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { const A = P[a], B = P[b]; out.push({ pair: LM.PI[a] + LM.PI[b], ga: A.g, gb: B.g, za: A.z, zb: B.z, tg: ganRel(A.g, B.g), tz: zhiRel(A.z, B.z) }); }
   return out;
 }
 // 岁运干支的神煞：把它当作第五柱代入同一套取法，只保留落在它本柱、或原局因它而起作用的条目
@@ -9380,11 +9390,12 @@ function pickMo(i) { S.mo = i; S.ri = 0; renderChart(); }
 function pickRi(i) { S.ri = i; renderChart(); }
 
 // ---- 二级：命盘 ----
+// 岁运与原局：每条只写干支名与现存关系，不写「X干」「X支」
 function relLines(g, z, label, P, yG) {
-  const gs = [`<span class="pill"><b>${label}干</b>${paint(g)}　对年干${paint(yG)}：第${NUM[pos(g, yG)]}位「${FY.names[pos(g, yG)]}」</span>`];
+  const gs = [`<span class="pill">${paint(g)}对${paint(yG)}　第${NUM[pos(g, yG)]}位「${FY.names[pos(g, yG)]}」</span>`];
   const zs = [];
-  P.forEach(p => { const x = ganRel(g, p.g); if (!['比和', '同类'].includes(x)) gs.push(`<span class="pill"><b>${label}干</b>${paint(g)}　${paint(x)}　（对${p.name}干${paint(p.g)}）</span>`); });
-  P.forEach(p => { const x = zhiRel(z, p.z); if (x.length) zs.push(`<span class="pill"><b>${label}支</b>${paint(z)}　${x.join('、')}　（对${p.name}支${paint(p.z)}）</span>`); });
+  P.forEach(p => { const x = ganRel(g, p.g); if (!['比和', '同类'].includes(x)) gs.push(`<span class="pill">${ganPhrase(g, p.g, x)}</span>`); });
+  P.forEach(p => { const x = zhiRel(z, p.z); if (x.length) zs.push(`<span class="pill">${paint(z + p.z)}　${x.join('、')}</span>`); });
   return { gs, zs };
 }
 const relBox = (title, arr) => `<div class="rel-box"><div class="t">${title}</div>${arr.length ? arr.join('') : '<span class="small">无</span>'}</div>`;
@@ -9472,7 +9483,7 @@ function renderChart() {
     ${cells.map(([h, c], k) => `<div class="cell ${c}" style="grid-column:${Math.floor(k / perCol) + 1};grid-row:${k % perCol + 1}">${h}</div>`).join('')}
   </div></div>`;
   const gan = [], zhi = [];
-  pairRels(P).forEach(x => { if (!['比和', '同类'].includes(x.tg)) gan.push(`<span class="pill"><b>${x.pair}</b>　${paint(x.gz)}　${paint(x.tg)}</span>`); if (x.tz.length) zhi.push(`<span class="pill"><b>${x.pair}</b>　${paint(x.gz)}　${x.tz.join('、')}</span>`); });
+  pairRels(P).forEach(x => { if (!['比和', '同类'].includes(x.tg)) gan.push(`<span class="pill">${ganPhrase(x.ga, x.gb, x.tg)}</span>`); if (x.tz.length) zhi.push(`<span class="pill">${paint(x.za + x.zb)}　${x.tz.join('、')}</span>`); });
   const ju = juCheck(P.map(p => p.z));
   let yunRel = '';
   if (showYun) {
@@ -9480,7 +9491,7 @@ function renderChart() {
     const ju2 = juCheck(P.map(p => p.z).concat([dy.z, liu.z]));
     yunRel = `<div class="yun-cols"><div class="yc"><div class="rh">${paint('流年 ' + liu.g + liu.z)} <span class="small">${liu.year}</span></div>${relBox('天干', rl.gs)}${relBox('地支', rl.zs)}</div><div class="yc"><div class="rh">${paint('大运 ' + dy.g + dy.z)} <span class="small">${dy.from}–${dy.to}</span></div>${relBox('天干', rd.gs)}${relBox('地支', rd.zs)}</div></div>${ju2.length ? `<p class="small" style="margin:10px 0 0">岁运加入后成局：${paint(ju2.join('、'))}</p>` : ''}`;
   }
-  const relYuan = `<div class="rel-card yuan"><div class="rt">原局关系</div>${relBox('天干 · 克、合、生、冲', gan)}${relBox('地支 · 刑、冲、合、会、害、破', zhi)}${ju.length ? `<p class="small" style="margin:10px 0 0">成局：${paint(ju.join('、'))}</p>` : ''}</div>`;
+  const relYuan = `<div class="rel-card yuan"><div class="rt">原局关系</div>${relBox('天干 · 合、生、克', gan)}${relBox('地支 · 会、合、冲、刑、害、破', zhi)}${ju.length ? `<p class="small" style="margin:10px 0 0">成局：${paint(ju.join('、'))}</p>` : ''}</div>`;
   const relHtml = showYun
     ? `<div class="rel-wrap"><div class="rel-card yun"><div class="rt">岁运关系</div>${yunRel}</div>${relYuan}</div>`
     : `<div class="rel-wrap" style="grid-template-columns:1fr">${relYuan}</div>`;
@@ -9552,23 +9563,30 @@ function renderSS() {
   const r = S.chart, P = r.pillars;
   document.getElementById('v-ss').innerHTML = `<h1 style="font-size:32px">神煞</h1><p class="lead">${r.name || ''}　${paint(P.map(p => p.g + p.z).join('　'))}　按柱列出，点击任一条看取法、原文与空亡状态。</p>` + LM.PI.map((n, i) => { const l = r.shensha.filter(s => s.i === i); return `<h2>${n}柱　${paint(P[i].g + P[i].z)}</h2>` + (l.length ? l.map((s, k) => `<div class="ss-item" onclick="ssBox('${n}',${k})"><div class="t">${s.name}</div><div class="w">${paint(s.why)}</div><div class="small">取法：${paint(s.rule)}</div></div>`).join('') : '<p class="small">此柱无所收神煞。</p>'); }).join('') + (S.yunSS ? `<h2>当前大运与流年</h2>${Object.keys(S.yunP).map(nm => { const l = S.yunSS[nm]; const p = S.yunP[nm]; return `<h3>${nm}　${paint(p.g + p.z)}</h3>` + (l.length ? l.map((s, k) => `<div class="ss-item" onclick="ssBox('${nm}',${k})"><div class="t">${s.name}</div><div class="w">${paint(s.why)}</div><div class="small">取法：${paint(s.rule)}</div></div>`).join('') : '<p class="small">无所收神煞。</p>'); }).join('')}` : '');
 }
-// ---- 四级：四柱与六亲（只列所主，不作结论，不标出处） ----
-const GAN_ORGAN = { 甲: '胆', 乙: '肝', 丙: '小肠', 丁: '心', 戊: '胃', 己: '脾', 庚: '大肠', 辛: '肺', 壬: '膀胱', 癸: '肾' };
+// ---- 四级：宫位和六亲（年为本、日为主；只列所主，不作断语） ----
+// 宫位、所主、所主之人依《三命法学习手册》表01-1（本主与四柱的归属）、表12-1（太岁刑冲压害各柱的应法）；
+// 天干为尊、地支为卑所应之事依表08-1（岁运三层不利的应法）。手册未载的类象不补。
 const KIN = [
-  { k: '年柱 · 本', kin: '祖上、祖父母、父母之上一辈；宗族、门第、出身', body: '头面', social: '家族、乡里、早年的成长环境；社会关系中的“根”与来历', time: '幼年、早年' },
-  { k: '月柱 · 从本', kin: '父母、兄弟、姐妹、同辈亲族', body: '胸背、两肩、上肢', social: '家庭门户、生计之所、上司与同僚；成年后立身之处', time: '青年至中年' },
-  { k: '日柱 · 主', kin: '自身；妻宫，配偶', body: '腰腹、脏腑（干支各配脏腑，见下）', social: '本人与配偶的小家庭；一对一的亲密关系', time: '中年、壮年' },
-  { k: '时柱 · 从主', kin: '子女、女婿、儿媳、孙辈；晚辈、学生、下属', body: '腿足、下身', social: '晚年所依、所托之人；事业交接与传承的对象', time: '晚年' },
+  { gong: '本', zhu: '根基、祖业、出身', ren: '父母、自身', sui: '' },
+  { gong: '从本', zhu: '父母', ren: '兄弟、僚友', sui: '早岁' },
+  { gong: '主', zhu: '自身、妻宫', ren: '妻妾、自身', sui: '' },
+  { gong: '从主', zhu: '子息', ren: '子孙', sui: '晚岁' },
 ];
 function renderKin() {
-  const r = S.chart, P = r.pillars;
-  document.getElementById('v-kin').innerHTML = `<h1 style="font-size:32px">四柱与六亲</h1><p class="lead">年为本，日为主；月从年遁，时从日遁。以下只列各柱所主，不作断语。</p>
-  <div class="kin">${KIN.map((k, i) => `<div class="cap"><div class="top"><span class="p">${k.k}</span><span class="gz-big" style="font-size:26px">${paint(P[i].g + P[i].z, true)}</span></div>
-    <div class="ny">${nyPaint(P[i])}　${i === 0 ? '年干为头' : '对年干：' + FY.names[pos(P[i].g, P[0].g)]}</div>
-    <div class="k">六亲</div><div class="v">${k.kin}</div>
-    <div class="k">身体部位</div><div class="v">${k.body}；干配脏腑：${paint(P[i].g)}属${GAN_ORGAN[P[i].g]}</div>
-    <div class="k">社会关系</div><div class="v">${k.social}</div>
-    <div class="k">所主的岁月</div><div class="v">${k.time}</div></div>`).join('')}</div>`;
+  const r = S.chart, P = r.pillars, dG = P[2].g;                       // 日干：手册 4.4 节以日干逐支看十二长生，定各宫之气
+  const kv = (k, v) => `<div class="k">${k}</div><div class="v">${v}</div>`;
+  document.getElementById('v-kin').innerHTML = `<h1 style="font-size:32px">宫位和六亲</h1><p class="lead">${r.name || ''}　${r.gender === '男' ? '乾造' : '坤造'}　${paint(P.map(p => p.g + p.z).join('　'))}　年为本，日为主；月从年遁，时从日遁。天干为天元，地支为地元。</p>
+  <div class="kin">${P.map((p, i) => { const k = KIN[i]; return `<div class="cap">
+    <div class="p">${p.name}柱 · ${k.gong}</div>
+    ${kv('所主', k.zhu)}
+    ${kv('天元 · 尊', '尊长、上司、名分')}
+    <div class="gz">${vGZ(p.g, p.z, 'main')}</div>
+    <div class="ny">${nyPaint(p)}</div>
+    ${kv('所主之人', k.ren)}
+    ${k.sui ? kv('岁月', k.sui) : ''}
+    ${kv('地元 · 卑', '卑幼、家宅')}
+    ${kv(`日干${paint(dG)}在此支`, LM.ganCs(dG, p.z))}
+  </div>`; }).join('')}</div>`;
 }
 document.addEventListener('DOMContentLoaded', init);
 
