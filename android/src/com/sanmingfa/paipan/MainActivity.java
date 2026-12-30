@@ -31,7 +31,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 三命法排盘 安卓壳：页面是打包在 APK 里的单文件网页（assets/www/index.html），
- * 用一个虚拟的 https 域提供给 WebView，离线可用、不申请任何权限、不联网。
+ * 用一个虚拟的 https 域提供给 WebView，排盘全部离线可用。
+ * 仅启动时的版本检查与更新下载会访问 GitHub（AppUpdater），其余不联网、不上传任何数据。
  */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
@@ -40,6 +41,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
+    private AppUpdater updater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -116,6 +118,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "SMF");
         applyBars(Color.WHITE);
         web.loadUrl(START_URL);
+        updater = new AppUpdater(this);
+        updater.checkOnLaunch();   // 启动时查一次新版本，有新版才提示
     }
 
     /** 把 https://HOST/xxx 映射到 APK 内 assets/www/xxx */
@@ -246,6 +250,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == AppUpdater.REQ_INSTALL_PERM) {
+            if (updater != null) updater.onActivityResult(req, res);
+            return;
+        }
         if (req == REQ_FILE) {
             ValueCallback<Uri[]> cb = fileCb;
             fileCb = null;
@@ -280,6 +288,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        AppUpdater.detach(this);
         if (web != null) {
             try {
                 web.removeJavascriptInterface("SMF");

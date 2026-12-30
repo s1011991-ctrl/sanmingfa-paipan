@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.sanmingfa.paipan">
 
+    <!-- 仅用于应用内更新：向 GitHub 查询新版本并下载官方签名安装包；不上传任何数据 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 8 起安装下载好的新版 APK 需要；实际是否允许由用户在系统设置里开关 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="false"
@@ -23,6 +28,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- 接收系统安装器对更新安装会话的结果回调，仅本应用内部显式 Intent 可达 -->
+        <receiver
+            android:name=".UpdateResultReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
