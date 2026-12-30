@@ -36,8 +36,11 @@ def draw_text_centered(d, box, ch, fnt, fill):
     d.text((tx, ty), ch, font=fnt, fill=fill)
 
 
+GLYPH = '禄'  # 图标主字
+
+
 def legacy(size):
-    """桌面图标：圆角方形深墨底 + 金环 + 「命」字。"""
+    """桌面图标：圆角方形深墨底 + 金环 + 「禄」字。"""
     s = size * 4  # 4 倍超采样后缩小，边缘更干净
     img = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -45,7 +48,7 @@ def legacy(size):
     pad = s * 0.105
     lw = max(2, int(s * 0.024))
     d.ellipse([pad, pad, s - pad, s - pad], outline=RING, width=lw)
-    draw_text_centered(d, (0, 0, s, s), '命', load_font(int(s * 0.52)), INK)
+    draw_text_centered(d, (0, 0, s, s), GLYPH, load_font(int(s * 0.52)), INK)
     return img.resize((size, size), Image.LANCZOS)
 
 
@@ -57,7 +60,7 @@ def foreground(size):
     pad = s * 0.195
     lw = max(2, int(s * 0.020))
     d.ellipse([pad, pad, s - pad, s - pad], outline=RING, width=lw)
-    draw_text_centered(d, (0, 0, s, s), '命', load_font(int(s * 0.40)), INK)
+    draw_text_centered(d, (0, 0, s, s), GLYPH, load_font(int(s * 0.40)), INK)
     return img.resize((size, size), Image.LANCZOS)
 
 
