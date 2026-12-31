@@ -45,6 +45,15 @@ html.dark { --hot:#c2610a; --on-hot:#fff4e6; --bg:#000000; --fg:#f2f2f4; --sub:#
   .who .name { font-size:28px; font-weight:600; }
   .who .meta { color:var(--sub); font-size:15px; letter-spacing:2px; }
   .facts { display:flex; flex-wrap:wrap; gap:6px 22px; color:var(--sub); font-size:13px; margin:6px 0 22px; line-height:1.6; }
+  /* 起运与大运序列（常驻） */
+  .qybar { margin:-8px 0 20px; }
+  .qyi { font-size:13px; color:var(--sub); margin-bottom:8px; line-height:1.6; } .qyi b { color:var(--fg); font-weight:600; margin-right:2px; }
+  .qyi .qyh { margin-left:10px; font-size:12px; opacity:.8; }
+  .dystrip { display:flex; flex-wrap:wrap; gap:6px; }
+  .dyc { display:inline-flex; flex-direction:column; align-items:center; min-width:66px; padding:7px 8px 6px; border-radius:16px; background:var(--soft); cursor:pointer; transition:.15s; line-height:1.35; box-shadow:var(--sh2); }
+  .dyc:hover { background:var(--hover); } .dyc:active { transform:scale(.95); }
+  .dyc small { font-size:11px; color:var(--sub); white-space:nowrap; margin-top:1px; }
+  .dyc.on { background:var(--fg); box-shadow:0 4px 14px rgba(0,0,0,.18); } .dyc.on small { color:#bbb !important; }
   .board { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(6px,1vw,12px); align-items:stretch; min-width:0; }
   .board-wrap { overflow-x:auto; padding-bottom:8px; }
   .cell { min-width:0; display:flex; flex-direction:column; }
@@ -224,8 +233,8 @@ html.dark { --hot:#c2610a; --on-hot:#fff4e6; --bg:#000000; --fg:#f2f2f4; --sub:#
   .theme-btn { width:32px; height:32px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; margin-right:10px; background:var(--soft); color:var(--sub); font-weight:400; }
   .theme-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   html.dark .wx { filter:brightness(1.3); }
-  html.dark .lgcell.on .wx, html.dark .pk-item.on .wx, html.dark .ss-tabs > span.on .wx { filter:none; }
-  html.dark .lgcell.on .yr, html.dark .lgcell.on .wx sup.yy, html.dark .pk-item.on .yr, html.dark .pk-item.on .wx sup.yy { color:#666 !important; }
+  html.dark .lgcell.on .wx, html.dark .pk-item.on .wx, html.dark .dyc.on .wx, html.dark .ss-tabs > span.on .wx { filter:none; }
+  html.dark .lgcell.on .yr, html.dark .lgcell.on .wx sup.yy, html.dark .pk-item.on .yr, html.dark .pk-item.on .wx sup.yy, html.dark .dyc.on .wx sup.yy { color:#666 !important; }
   /* 主页：更新日志 / 引用文献 */
   .log { background:var(--soft); border-radius:var(--r); padding:22px 26px; margin-top:16px; box-shadow:var(--sh); }
   .log .lt { font-size:13px; color:var(--sub); margin-bottom:10px; }

@@ -112,8 +112,9 @@ var LM = (function () {
     const hours = Math.abs(target.time - birth) / 3600000;
     let yy = Math.floor(hours / 72), rem = hours - yy * 72, mo = Math.ceil(rem / 6), da = Math.max(0, Math.ceil((rem - mo * 6) / 5)); if (mo >= 12) { yy += 1; mo = 0; } // 余数进位（3日为1年、1日为4月、1时辰为10日，不足者进）
     const qyDate = new Date(birth.getTime() + (yy * 365.25 + mo * 30.44 + da) * 86400000);
+    const qy8 = new Date(qyDate.getTime() + 8 * 3600000), qyYear = qy8.getUTCFullYear(), qyMonth = qy8.getUTCMonth() + 1;   // 起运时刻按 UTC+8 取年月，大运起止年份与之一致
     const dy0 = gzi(monthGZ);
-    const dayun = []; for (let k = 1; k <= 12; k++) { const g = gz(dy0 + (forward ? k : -k)); dayun.push({ ...g, from: qyDate.getUTCFullYear() + (k - 1) * 10, to: qyDate.getUTCFullYear() + k * 10 - 1, liu: [] }); }
+    const dayun = []; for (let k = 1; k <= 12; k++) { const g = gz(dy0 + (forward ? k : -k)); dayun.push({ ...g, from: qyYear + (k - 1) * 10, to: qyYear + k * 10 - 1, liu: [] }); }
     for (const d1 of dayun) { for (let l = 0; l < 10; l++) { const yr = d1.from + l; d1.liu.push({ year: yr, ...gz(yr - 1984) }); } }
     // 胎元
     const taiYuan = GAN[(gi(monthGZ[0]) + 1) % 10] + zOf(zi(monthGZ[1]) + 3);
@@ -143,7 +144,7 @@ var LM = (function () {
     const faYong = pillars.map(p => ({ ...p, fy: fyName(p.g, yearGZ[0]) }));
     const shensha = shenSha(pillars, { male, yangNian, yearE, nyRows });
     const lmt = { off: lmtOff, h: hL, m: mL, str: `${dy}-${String(dm).padStart(2, '0')}-${String(dd).padStart(2, '0')} ${String(hL).padStart(2, '0')}:${String(mL).padStart(2, '0')}` };
-    return { pillars: nyRows, note, lmt, jie: cur.name, taiYuan, taiYuanNy: nayin(gzi(taiYuan)), yearE, wuxx, season, rel, nyVs, faYong, dayun, qy: { yy, mo, da, forward, date: qyDate }, shensha, hourIdx, nyRows };
+    return { pillars: nyRows, note, lmt, jie: cur.name, taiYuan, taiYuanNy: nayin(gzi(taiYuan)), yearE, wuxx, season, rel, nyVs, faYong, dayun, qy: { yy, mo, da, forward, date: qyDate, year: qyYear, month: qyMonth }, shensha, hourIdx, nyRows };
   }
 
   // ---- 神煞 ----
